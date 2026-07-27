@@ -27,6 +27,7 @@ TL_META = os.path.join(HERE, "data", "features", "taillight_meta.json")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 TOP_K = 5
 MIN_CONF = 0.5  # 低于此置信度标"未知"
+MIN_TAIL_AREA_RATIO = 0.01  # 尾灯面积 < 车辆面积 1% 视为太小（后侧方/远），跳过不识别
 
 _tl_embedder = _tl_index = _tl_meta = None
 
@@ -100,8 +101,12 @@ def recognize(image_path):
     for box in _filter_vehicle_boxes(res.boxes, h, w):
         x1, y1, x2, y2 = box.xyxy[0].int().tolist()
         vcrop = img[y1:y2, x1:x2]
-        # 只走尾灯路径:检测不到尾灯就不识别
+        # 只走尾灯路径:检测不到尾灯（或尾灯太小）就不识别
         tls = detect_taillights(vcrop)
+        # 过滤太小的尾灯框（后侧方/远距离，面积太小识别不准）
+        vc_area = (x2 - x1) * (y2 - y1)
+        tls = [t for t in tls
+               if ((t["box"][2]-t["box"][0]) * (t["box"][3]-t["box"][1])) / vc_area >= MIN_TAIL_AREA_RATIO]
         if not tls:
             results.append({"box": [x1, y1, x2, y2], "result": "未识别到车尾灯"})
             _draw(result_img, (x1, y1, x2, y2), "未识别到车尾灯", 0, "", (255, 255, 0))
