@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from detect_vehicle import (_get_model, MODEL_PATH, _filter_vehicle_boxes,
                             detect_taillights, _judge_lit, crop_and_normalize)
+from orientation import detect_orientation
 from embedder import load_embedder, extract_features
 from faiss_index import load_index, load_meta, search
 
@@ -101,7 +102,13 @@ def recognize(image_path):
     for box in _filter_vehicle_boxes(res.boxes, h, w):
         x1, y1, x2, y2 = box.xyxy[0].int().tolist()
         vcrop = img[y1:y2, x1:x2]
-        # 只走尾灯路径:检测不到尾灯（或尾灯太小）就不识别
+        # 非尾部（front/side）直接跳过，不检测尾灯
+        view = detect_orientation(vcrop)["view"]
+        if view != "rear":
+            results.append({"box": [x1, y1, x2, y2], "view": view, "result": "未识别到车尾灯"})
+            _draw(result_img, (x1, y1, x2, y2), "未识别到车尾灯", 0, view, (255, 255, 0))
+            continue
+        # rear: 检测尾灯
         tls = detect_taillights(vcrop)
         # 过滤太小的尾灯框（后侧方/远距离，面积太小识别不准）
         vc_area = (x2 - x1) * (y2 - y1)
