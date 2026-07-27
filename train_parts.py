@@ -46,7 +46,7 @@ def main():
         imgsz=640,
         batch=8,   # 临时降（numpy 内存碎片），跑通后调回 16
         device=device,
-        workers=8,
+        workers=2,
         project=os.path.join(HERE, "runs", "detect"),
         name="parts_v2",          # exist_ok 直接覆盖 parts_v2，供 detect_vehicle 用
         exist_ok=True,
@@ -54,6 +54,7 @@ def main():
         mixup=0.0,   # 临时关 mixup（float64 双图触发 numpy._ArrayMemoryError），跑通后调回 0.15
         degrees=5.0,
         close_mosaic=10,
+        amp=False,
     )
     print("训练完成。权重: runs/detect/parts_v2/weights/best.pt")
 

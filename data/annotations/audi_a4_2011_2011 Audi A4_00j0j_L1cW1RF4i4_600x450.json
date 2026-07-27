@@ -1,57 +1,57 @@
 {
-  "image": "data/raw/buick_century_2000/buick_century_2000_30.jpg",
-  "model": "buick_century_2000",
+  "image": "data/raw/audi_a4_2011/2011 Audi A4_00j0j_L1cW1RF4i4_600x450.jpg",
+  "model": "audi_a4_2011",
   "view": "rear",
   "vehicle_box": [
-    28,
-    20,
-    292,
-    220
+    3,
+    131,
+    251,
+    337
   ],
   "parts": [
     {
       "label": "taillight",
       "box": [
-        31,
-        110,
-        290,
-        148
+        172,
+        214,
+        251,
+        266
       ]
     },
     {
-      "label": "mirror",
+      "label": "taillight",
       "box": [
-        30,
-        52,
-        62,
-        75
+        5,
+        222,
+        66,
+        262
       ]
     },
     {
       "label": "window",
       "box": [
-        52,
-        25,
-        272,
-        87
+        47,
+        139,
+        222,
+        213
       ]
     },
     {
       "label": "plate",
       "box": [
-        139,
-        123,
-        202,
-        159
+        87,
+        241,
+        152,
+        282
       ]
     },
     {
-      "label": "bumper",
+      "label": "exhaust",
       "box": [
-        31,
-        147,
-        291,
-        217
+        10,
+        312,
+        49,
+        334
       ]
     }
   ]

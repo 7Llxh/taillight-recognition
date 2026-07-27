@@ -1,0 +1,12 @@
+{
+  "image": "data/raw/honda_civic_1991/honda_civic_1991_48.jpg",
+  "model": "honda_civic_1991",
+  "view": "rear",
+  "vehicle_box": [
+    32,
+    0,
+    235,
+    152
+  ],
+  "parts": []
+}
