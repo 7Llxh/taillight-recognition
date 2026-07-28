@@ -51,13 +51,12 @@ def _search_library(embedder, index, meta, crop, k=TOP_K, lit_filter=None):
 
 
 def _judge_model(matches):
-    """车型 = 候选 model_series 众数（按计数）。置信度 = 该车型候选最高相似度。"""
+    """车型 = top1（相似度最高的候选）。置信度 = top1 相似度。"""
     if not matches:
         return "未知(置信度低)", 0.0
-    from collections import Counter
-    c = Counter(m["model_series"] for m in matches)
-    model, _ = c.most_common(1)[0]
-    conf = max(m["similarity"] for m in matches if m["model_series"] == model)
+    top = matches[0]  # matches 按相似度降序，top1 = 最高
+    model = top["model_series"]
+    conf = top["similarity"]
     if conf < MIN_CONF:
         return "未知(置信度低)", conf
     return model, conf
