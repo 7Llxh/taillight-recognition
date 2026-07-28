@@ -3,8 +3,8 @@ import cv2
 import numpy as np
 import os
 
-# COCO 类别：2=car, 5=bus, 7=truck
-VEHICLE_CLASSES = [2, 5, 7]
+# COCO 类别：2=car（含轿车/SUV/皮卡；去掉 5=bus/7=truck，避免 Per-Class NMS 重复框）
+VEHICLE_CLASSES = [2]
 
 # 车辆检测模型（yolov8s 比 yolov8n 精度高；首次使用自动下载）
 MODEL_PATH = "weights/yolov8s.pt"

@@ -45,7 +45,7 @@ def check_model(model_dir):
         if img is None:
             continue
         h, w = img.shape[:2]
-        res = _get_model(MODEL_PATH)(img, classes=[2, 5, 7], conf=0.4, verbose=False)[0]
+        res = _get_model(MODEL_PATH)(img, classes=[2], conf=0.4, verbose=False)[0]
         box = _pick_main_vehicle(res.boxes, h, w)
         if box is None:
             continue
