@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="只取图片最多的 N 系列（验证用）")
     ap.add_argument("--max-per-series", type=int, default=None, help="每系列最多取 N 图（验证用）")
     ap.add_argument("--subset", action="store_true", help=f"仅 >={SUBSET_MIN_IMGS} 图系列")
+    ap.add_argument("--include", default=None, help="额外指定系列（逗号分隔，如 audi_a4,bmw_328i）")
     args = ap.parse_args()
 
     with open(SERIES_FILE, encoding="utf-8") as f:
@@ -78,7 +79,14 @@ def main():
         items = [(m, e) for m, e in items if e["img_count"] >= SUBSET_MIN_IMGS]
     if args.limit:
         items = items[:args.limit]
-    print(f"系列数: {len(items)}  (limit={args.limit}, max_per_series={args.max_per_series}, subset={args.subset})")
+    if args.include:  # 额外指定系列（如 audi_a4,bmw_328i）
+        inc = [s.strip() for s in args.include.split(",")]
+        existing = set(m for m, _ in items)
+        for m in inc:
+            if m in series and m not in existing:
+                items.append((m, series[m]))
+                existing.add(m)
+    print(f"系列数: {len(items)}  (limit={args.limit}, include={args.include}, max_per_series={args.max_per_series})")
 
     if os.path.exists(OUT):
         shutil.rmtree(OUT)

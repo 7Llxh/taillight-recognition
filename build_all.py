@@ -14,6 +14,9 @@
     # 子集验证特征网络（快速跑通：跳过朝向/部件，make_* 取图片最多的 50 系列每 30 图）
     python build_all.py --only-embedder --limit 50 --max-per-series 30
 
+    # 指定额外系列（如 audi/bmw，图片少不在 top N，用 --include 额外加）
+    python build_all.py --only-embedder --limit 5 --include audi_a4,bmw_328i --max-per-series 100
+
     # 自定义跳过某组
     python build_all.py --skip-orientation --skip-parts
 
@@ -61,6 +64,8 @@ def main():
                     help="子集验证：make_taillight_dataset 只取图片最多的 N 系列")
     ap.add_argument("--max-per-series", type=int, default=None,
                     help="子集验证：每系列最多 N 图（配合 --limit）")
+    ap.add_argument("--include", default=None,
+                    help="额外指定系列（逗号分隔，如 audi_a4,bmw_328i），传给 make_taillight_dataset")
     args = ap.parse_args()
 
     skip = set()
@@ -90,6 +95,8 @@ def main():
                 extra += ["--limit", str(args.limit)]
             if args.max_per_series:
                 extra += ["--max-per-series", str(args.max_per_series)]
+            if args.include:
+                extra += ["--include", args.include]
         run(name, script, sargs + extra)
 
     print("\n全部完成 ✅  现在可识别: python recognize.py <图片>")
