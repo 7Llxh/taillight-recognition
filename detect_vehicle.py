@@ -85,7 +85,7 @@ def detect_taillights(vehicle_crop, conf=PARTS_CONF):
     用部件检测器替代旧的 HSV 红色分割（更准、灭灯也鲁棒）。
     """
     model = _get_model(PARTS_MODEL_PATH)
-    res = model.predict(vehicle_crop, conf=conf, verbose=False)[0]
+    res = model.predict(vehicle_crop, conf=conf, iou=0.45, verbose=False)[0]
     taillights = []
     if res.boxes is None:
         return taillights
