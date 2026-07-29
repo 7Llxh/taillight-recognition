@@ -18,7 +18,7 @@ MIN_BOX_AREA_RATIO = 0.005         # 框面积 < 图像 0.5% 视为噪点丢弃
 VEHICLE_ASPECT_RANGE = (0.25, 4.0)  # 车辆宽高比合理范围
 
 # 亮/灭灯判定阈值：尾灯裁剪图 V 通道均值（亮度）≥ 此值视为亮灯
-TAILLIGHT_MIN_V = 150
+TAILLIGHT_MIN_V = 200  # V通道均值>=此值视为亮灯（白天灭灯V普遍65-110，调高避免误判）
 
 # 部件检测置信度阈值
 PARTS_CONF = 0.25
