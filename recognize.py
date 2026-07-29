@@ -27,7 +27,7 @@ TL_INDEX = os.path.join(HERE, "data", "features", "taillight_index.faiss")
 TL_META = os.path.join(HERE, "data", "features", "taillight_meta.json")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 TOP_K = 5
-MIN_CONF = 0.5  # 低于此置信度标"未知"
+MIN_CONF = 0.3  # 低于此置信度标"未知"（尾灯 cosine 普遍 0.3-0.7，0.5 太高）
 MIN_TAIL_AREA_RATIO = 0.01  # 尾灯面积 < 车辆面积 1% 视为太小（后侧方/远），跳过不识别
 
 _tl_embedder = _tl_index = _tl_meta = None
