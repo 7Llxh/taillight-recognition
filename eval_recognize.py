@@ -34,6 +34,7 @@ def box_area(r):
 def main():
     ap = argparse.ArgumentParser(description="批量评估端到端识别准确率")
     ap.add_argument("--n", type=int, default=20, help="每系列测试图数（默认20）")
+    ap.add_argument("--seed", type=int, default=42, help="随机种子（默认42，改不同值测不同图）")
     args = ap.parse_args()
 
     meta = json.load(open(TL_META, encoding="utf-8"))
@@ -41,7 +42,7 @@ def main():
     print(f"尾灯库系列({len(lib_series)}): {lib_series}")
     print(f"每系列测试 {args.n} 张图\n")
 
-    random.seed(42)
+    random.seed(args.seed)
     stats = {}
     total = {"imgs": 0, "correct": 0, "no_tail": 0, "wrong": 0}
     details = []
