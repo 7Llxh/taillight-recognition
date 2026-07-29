@@ -79,13 +79,18 @@ def main():
         items = [(m, e) for m, e in items if e["img_count"] >= SUBSET_MIN_IMGS]
     if args.limit:
         items = items[:args.limit]
-    if args.include:  # 额外指定系列（如 audi_a4,bmw_328i）
+    if args.include:  # 指定系列（如 audi_a4,bmw_328i）
         inc = [s.strip() for s in args.include.split(",")]
-        existing = set(m for m, _ in items)
-        for m in inc:
-            if m in series and m not in existing:
-                items.append((m, series[m]))
-                existing.add(m)
+        if not args.limit:
+            # 不传 --limit：只训练 include 指定的系列
+            items = [(m, series[m]) for m in inc if m in series]
+        else:
+            # 传 --limit：top N + include 额外加
+            existing = set(m for m, _ in items)
+            for m in inc:
+                if m in series and m not in existing:
+                    items.append((m, series[m]))
+                    existing.add(m)
     print(f"系列数: {len(items)}  (limit={args.limit}, include={args.include}, max_per_series={args.max_per_series})")
 
     if os.path.exists(OUT):
