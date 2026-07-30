@@ -66,6 +66,8 @@ def main():
                     help="子集验证：每系列最多 N 图（配合 --limit）")
     ap.add_argument("--include", default=None,
                     help="额外指定系列（逗号分隔，如 audi_a4,bmw_328i），传给 make_taillight_dataset")
+    ap.add_argument("--series-file", default=None,
+                    help="从 JSON 文件读系列列表（如 train_series.json），传给 make_taillight_dataset")
     args = ap.parse_args()
 
     skip = set()
@@ -97,6 +99,8 @@ def main():
                 extra += ["--max-per-series", str(args.max_per_series)]
             if args.include:
                 extra += ["--include", args.include]
+            if args.series_file:
+                extra += ["--series-file", args.series_file]
         run(name, script, sargs + extra)
 
     print("\n全部完成 ✅  现在可识别: python recognize.py <图片>")

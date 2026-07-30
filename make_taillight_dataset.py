@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--max-per-series", type=int, default=None, help="每系列最多取 N 图（验证用）")
     ap.add_argument("--subset", action="store_true", help=f"仅 >={SUBSET_MIN_IMGS} 图系列")
     ap.add_argument("--include", default=None, help="额外指定系列（逗号分隔，如 audi_a4,bmw_328i）")
+    ap.add_argument("--series-file", default=None, help="从 JSON 文件读系列列表（如 train_series.json）")
     args = ap.parse_args()
 
     with open(SERIES_FILE, encoding="utf-8") as f:
@@ -77,21 +78,30 @@ def main():
     items = sorted(series.items(), key=lambda kv: kv[1]["img_count"], reverse=True)
     if args.subset:
         items = [(m, e) for m, e in items if e["img_count"] >= SUBSET_MIN_IMGS]
-    if args.limit:
-        items = items[:args.limit]
-    if args.include:  # 指定系列（如 audi_a4,bmw_328i）
-        inc = [s.strip() for s in args.include.split(",")]
-        if not args.limit:
-            # 不传 --limit：只训练 include 指定的系列
-            items = [(m, series[m]) for m in inc if m in series]
-        else:
-            # 传 --limit：top N + include 额外加
+
+    # 确定训练系列（优先级：--series-file > --include > --limit > 全量）
+    if args.series_file:
+        wanted = json.load(open(args.series_file, encoding="utf-8"))
+        items = [(m, series[m]) for m in wanted if m in series]
+        if args.include:  # --series-file + --include 额外加
+            inc = [s.strip() for s in args.include.split(",")]
             existing = set(m for m, _ in items)
             for m in inc:
                 if m in series and m not in existing:
                     items.append((m, series[m]))
-                    existing.add(m)
-    print(f"系列数: {len(items)}  (limit={args.limit}, include={args.include}, max_per_series={args.max_per_series})")
+    elif args.include:
+        inc = [s.strip() for s in args.include.split(",")]
+        if not args.limit:
+            items = [(m, series[m]) for m in inc if m in series]
+        else:
+            items = items[:args.limit]
+            existing = set(m for m, _ in items)
+            for m in inc:
+                if m in series and m not in existing:
+                    items.append((m, series[m]))
+    elif args.limit:
+        items = items[:args.limit]
+    print(f"系列数: {len(items)}  (series_file={args.series_file}, limit={args.limit}, include={args.include}, max_per_series={args.max_per_series})")
 
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
