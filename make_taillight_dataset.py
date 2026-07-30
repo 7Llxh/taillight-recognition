@@ -7,6 +7,7 @@
 用法：
     python make_taillight_dataset.py                                   # 全量
     python make_taillight_dataset.py --limit 50 --max-per-series 30    # 验证
+    python make_taillight_dataset.py --series-file train_series.json --max-per-series 200
     python make_taillight_dataset.py --subset                          # 仅 >=SUBSET_MIN_IMGS 图系列
 """
 import argparse

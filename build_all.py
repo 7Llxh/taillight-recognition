@@ -17,6 +17,9 @@
     # 指定额外系列（如 audi/bmw，图片少不在 top N，用 --include 额外加）
     python build_all.py --only-embedder --limit 5 --include audi_a4,bmw_328i --max-per-series 100
 
+    # 从 JSON 文件读训练系列（改 train_series.json 即改训练车型，不用敲长命令）
+    python build_all.py --only-embedder --series-file train_series.json --max-per-series 200
+
     # 自定义跳过某组
     python build_all.py --skip-orientation --skip-parts
 

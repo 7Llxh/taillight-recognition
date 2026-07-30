@@ -139,6 +139,7 @@ python build_all.py --skip-orientation --skip-parts
 
 ```bash
 python build_all.py --only-embedder --limit 50 --max-per-series 30
+python build_all.py --only-embedder --series-file train_series.json --max-per-series 200
 ```
 
 手动命令（参考，等价于 `build_all.py`）：
