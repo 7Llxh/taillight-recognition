@@ -6,7 +6,7 @@
 
 用法:
     python eval_recognize.py           # 每系列测试 20 张
-    python eval_recognize.py --n 50    # 每系列 50 张
+    python eval_recognize.py --n 50 --seed 123   # 每系列 50 张
 """
 import argparse
 import contextlib
