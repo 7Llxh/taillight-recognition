@@ -7,6 +7,8 @@
 用法:
     python eval_recognize.py           # 每系列测试 20 张
     python eval_recognize.py --n 50 --seed 123   # 每系列 50 张
+默认排除 manifest 里 train split 的原图（尾灯库来源图，防检索到自己导致准确率虚高）；
+--exclude-splits none 可关闭（旧口径，仅对比用）。
 """
 import argparse
 import contextlib
@@ -22,8 +24,27 @@ sys.path.insert(0, HERE)
 from recognize import recognize
 
 TL_META = os.path.join(HERE, "data", "features", "taillight_meta.json")
+MANIFEST = os.path.join(HERE, "data", "taillight_dataset", "manifest.json")
 RAW = os.path.join(HERE, "data", "raw")
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def load_excluded(spec):
+    """读 manifest，返回排除的原图相对路径集合（排除库内图，防检索到自己的虚高）。"""
+    if spec.lower() == "none":
+        return set()
+    try:
+        with open(MANIFEST, encoding="utf-8") as f:
+            mf = json.load(f)
+    except FileNotFoundError:
+        print(f"[警告] 未找到 {MANIFEST}，无法排除库内图，准确率会虚高！")
+        print(f"        先重跑: python make_taillight_dataset.py --series-file train_series.json --max-per-series 200")
+        return set()
+    excluded = set()
+    for sp in (s.strip() for s in spec.split(",")):
+        if sp:
+            excluded |= set(mf["splits"].get(sp, []))
+    return excluded
 
 
 def box_area(r):
@@ -35,25 +56,33 @@ def main():
     ap = argparse.ArgumentParser(description="批量评估端到端识别准确率")
     ap.add_argument("--n", type=int, default=20, help="每系列测试图数（默认20）")
     ap.add_argument("--seed", type=int, default=42, help="随机种子（默认42，改不同值测不同图）")
+    ap.add_argument("--exclude-splits", default="train",
+                    help="排除这些 split 的原图（默认train=库内图；逗号分隔如 train,val；none 不排除）")
     args = ap.parse_args()
 
     meta = json.load(open(TL_META, encoding="utf-8"))
     lib_series = sorted(set(m["model_series"] for m in meta))
+    excluded = load_excluded(args.exclude_splits)
     print(f"尾灯库系列({len(lib_series)}): {lib_series}")
-    print(f"每系列测试 {args.n} 张图\n")
+    print(f"每系列测试 {args.n} 张图, 排除 {args.exclude_splits} split 原图 {len(excluded)} 张\n")
 
     random.seed(args.seed)
     stats = {}
     total = {"imgs": 0, "correct": 0, "no_tail": 0, "wrong": 0}
+    excluded_hits = 0
     details = []
 
     for series in lib_series:
-        # 找该系列图（data/raw/{series}_*/*.jpg）
+        # 找该系列图（data/raw/{series}_*/*.jpg），排除库内图（train split 原图，防检索到自己）
         imgs = []
         for d in sorted(glob.glob(os.path.join(RAW, series + "_*"))):
             if os.path.isdir(d):
                 imgs += [p for p in glob.glob(os.path.join(d, "*"))
                          if p.lower().endswith(EXTS)]
+        kept = [p for p in imgs
+                if os.path.relpath(p, RAW).replace("\\", "/") not in excluded]
+        excluded_hits += len(imgs) - len(kept)
+        imgs = kept
         if not imgs:
             continue
         random.shuffle(imgs)
@@ -103,6 +132,7 @@ def main():
     print(f"\n端到端 top1 准确率: {acc:.1%} ({total['correct']}/{total['imgs']})")
     print(f"未识别尾灯率: {no_tail_rate:.1%} ({total['no_tail']}/{total['imgs']})")
     print(f"误识别率: {wrong_rate:.1%} ({total['wrong']}/{total['imgs']})")
+    print(f"已排除 {args.exclude_splits} split 原图 {excluded_hits} 张（库内图自匹配已剔除）")
 
     # 输出每图明细 CSV
     import csv

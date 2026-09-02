@@ -111,12 +111,13 @@ def main():
 
     random.seed(SEED)
     total = {"train": 0, "val": 0, "test": 0}
+    manifest_rels = {"train": set(), "val": set(), "test": set()}
     for make_model, e in tqdm(items, desc="系列"):
         paths = e["img_paths"]
         if args.max_per_series:
             random.shuffle(paths)
             paths = paths[:args.max_per_series]
-        crops = []  # [(crop, year)]
+        crops = []  # [(crop, year, rel)]  rel=原图相对路径（裁剪级切分，同图多裁剪可能进不同split）
         for rel in paths:
             p = os.path.join(RAW_DIR, rel)
             img = imread_unicode(p)
@@ -124,7 +125,7 @@ def main():
                 continue
             year = parse_year(rel)
             for crop in extract_taillight_crops(img):
-                crops.append((crop, year))
+                crops.append((crop, year, rel))
         if not crops:
             continue
         random.shuffle(crops)
@@ -132,16 +133,31 @@ def main():
         n_tr = int(n * 0.8)
         n_va = int(n * 0.1)
         splits = ["train"] * n_tr + ["val"] * n_va + ["test"] * (n - n_tr - n_va)
-        for i, ((crop, year), sp) in enumerate(zip(crops, splits)):
+        split_rels = {"train": set(), "val": set(), "test": set()}
+        for i, ((crop, year, rel), sp) in enumerate(zip(crops, splits)):
             d = os.path.join(OUT, sp, make_model)
             os.makedirs(d, exist_ok=True)
             yr = year if year else "unknown"
             imwrite_unicode(os.path.join(d, f"{make_model}__{yr}__{i:04d}.jpg"), crop)
+            split_rels[sp].add(rel.replace("\\", "/"))
             total[sp] += 1
+        for sp, rels in split_rels.items():
+            manifest_rels[sp] |= rels
+
+    # 原图级 split 清单：eval 排除 train 图用（防止检索到自己库内裁剪，准确率虚高）
+    manifest = {
+        "seed": SEED,
+        "series": [m for m, _ in items],
+        "max_per_series": args.max_per_series,
+        "splits": {sp: sorted(manifest_rels[sp]) for sp in ("train", "val", "test")},
+        "total_crops": total,
+    }
+    with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
 
     print(f"\n尾灯数据集: {OUT}")
     for sp in ("train", "val", "test"):
-        print(f"  {sp}: {total[sp]}")
+        print(f"  {sp}: {total[sp]} 裁剪, {len(manifest_rels[sp])} 原图")
 
 
 if __name__ == "__main__":
