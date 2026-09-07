@@ -34,3 +34,7 @@ tqdm==4.68.4
 # === 特征库 / 度量学习 (M4 特征网络阶段) ===
 faiss-cpu==1.14.3
 pytorch-metric-learning==2.9.0
+
+# === Agent 网页入口 (agent_app.py) ===
+gradio==6.26.0
+requests==2.34.2

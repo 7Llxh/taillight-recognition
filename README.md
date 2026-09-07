@@ -71,6 +71,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ├── faiss_index.py            # FAISS 构建与检索
 ├── build_library.py          # 建库程序(尾灯)
 ├── recognize.py              # 识别程序(只尾灯 + 可视化)
+├── agent_app.py              # Agent 网页问答入口(gradio + OpenAI 兼容 LLM)
+├── agent_config.example.json # Agent API 配置模板(复制为 agent_config.json 填 key)
 ├── build_all.py              # 一键训练+建库
 ├── check_taillight_detection.py  # 检查尾灯漏检 + 产标注队列
 ├── visualize_parts.py        # 部件检测可视化(画8类部件框,看准确度)
@@ -104,6 +106,19 @@ python recognize.py data/raw/acura_mdx_2007/00101_59bqNeCJGMt_600x450.jpg
 ```
 
 输出到 `{图名}_recognize/`:结果图(标注车型 + 置信度)+ `{图名}_result.json`。
+
+### Agent 网页问答
+
+CLI 之外还有一个网页入口:上传图 + 自然语言提问,LLM 调用识别工具并用中文解释结果(车型/年份/置信度/存疑说明),右侧展示标注图。识别仍由本地流水线完成,LLM 只做解释层。
+
+```bash
+conda activate carident
+python agent_app.py          # http://127.0.0.1:7860
+```
+
+首次使用需配置:复制 `agent_config.example.json` 为 `agent_config.json`,填 `base_url` / `api_key` / `model`。任何 OpenAI 兼容端点都可用(GLM/DeepSeek/本地 Ollama 等,改 base_url 即切换);环境变量 `AGENT_BASE_URL` / `AGENT_API_KEY` / `AGENT_MODEL` 优先于文件。`agent_config.json` 含 key,已加入 .gitignore。
+
+设计要点:支持的 19 个车型系列写死在 system prompt;置信度是 cosine 相似度而非概率,top-K 候选差距 <0.03 时助手会主动说明"存疑";"未识别到车尾灯"被解释为检测环节问题而非没有尾灯。首次识别需加载模型(约几秒)。
 
 ## 完整流程(从零构建)
 
