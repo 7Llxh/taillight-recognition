@@ -15,6 +15,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 
 import requests
@@ -104,18 +105,25 @@ def _chat_request(cfg, messages):
 
 
 def run_agent(messages):
-    """tool-calling 循环。messages 为完整对话（含 system），原地追加并返回 (回复, messages)。"""
+    """tool-calling 循环。messages 为完整对话（含 system），原地追加并返回 (回复, messages)。
+    所有出口（含报错/未配置）都把回复 append 进 messages，保证聊天窗能看到。"""
+    def finish(reply):
+        messages.append({"role": "assistant", "content": reply})
+        return reply, messages
+
     cfg = load_config()
     if not cfg["api_key"] or "填" in cfg["api_key"]:
-        return ("尚未配置 API。请复制 agent_config.example.json 为 agent_config.json，"
-                "填 base_url / api_key / model（或设 AGENT_API_KEY 等环境变量），然后重启。"), messages
+        return finish("尚未配置 API。请复制 agent_config.example.json 为 agent_config.json，"
+                      "填 base_url / api_key / model（或设 AGENT_API_KEY 等环境变量），然后重启。")
     if not (cfg["base_url"] and cfg["model"]):
-        return "配置不完整：agent_config.json 里 base_url / model 不能为空。", messages
+        return finish("配置不完整：agent_config.json 里 base_url / model 不能为空。")
     for _ in range(MAX_ROUNDS):
         try:
             msg = _chat_request(cfg, messages)
         except requests.RequestException as e:
-            return f"API 请求失败：{e}", messages
+            return finish(f"API 请求失败：{e}")
+        except (KeyError, IndexError):
+            return finish("API 返回格式异常（响应里没有 choices），请检查 base_url / model 配置是否正确。")
         if msg.get("tool_calls"):
             messages.append({"role": "assistant", "content": msg.get("content") or "",
                              "tool_calls": msg["tool_calls"]})
@@ -128,23 +136,36 @@ def run_agent(messages):
                 messages.append({"role": "tool", "tool_call_id": tc["id"],
                                  "content": json.dumps(result, ensure_ascii=False)[:8000]})
             continue
-        reply = msg.get("content") or "（模型未返回内容）"
-        messages.append({"role": "assistant", "content": reply})
-        return reply, messages
-    return "工具调用轮数超上限，请换个问法或直接用 python recognize.py 识别。", messages
+        return finish(msg.get("content") or "（模型未返回内容）")
+    return finish("工具调用轮数超上限，请换个问法或直接用 python recognize.py 识别。")
 
 
 def _last_annotated(messages):
-    """从对话里找最近一次识别的标注图路径（展示用）。"""
+    """只看最近一条 tool 消息的标注图路径（展示用）。
+
+    不往前回溯：最新一次识别没产标注图时，旧图的标注框对应的是上一张图，
+    展示出来会误导（旧图"复活"在新回复旁边）。
+    """
     for m in reversed(messages):
         if m.get("role") == "tool":
             try:
                 d = json.loads(m["content"])
-                if d.get("annotated_image"):
-                    return d["annotated_image"]
             except (json.JSONDecodeError, TypeError):
-                pass
+                return None
+            return d.get("annotated_image")
     return None
+
+
+def _display(messages):
+    """聊天窗显示：只留用户/助手文本消息（工具调用中间消息 content 为空，排除）；
+    用户消息里的内部图片路径替换成占位标记，不暴露临时路径。"""
+    out = []
+    for m in messages:
+        if m["role"] == "user":
+            out.append({**m, "content": re.sub(r"\[用户上传图片路径: .*\]", "📷 已上传图片", m["content"])})
+        elif m["role"] == "assistant" and m.get("content"):
+            out.append(m)
+    return out
 
 
 def build_ui():
@@ -153,17 +174,16 @@ def build_ui():
     def on_submit(message, image_path, history):
         message = (message or "").strip()
         if not message and not image_path:
-            return history, history, "", gr.update()
+            yield history, history, "", gr.update(), gr.update()
+            return
         user_content = message or "请识别这张图。"
         if image_path:
             user_content += f"\n[用户上传图片路径: {image_path}]"
         history.append({"role": "user", "content": user_content})
-        display = [m for m in history if m["role"] in ("user", "assistant")]
-        yield display, history, "", gr.update()
-        reply, history = run_agent(history)
-        display = [m for m in history if m["role"] in ("user", "assistant")]
+        yield _display(history), history, "", gr.update(), gr.update()
+        _, history = run_agent(history)
         ann = _last_annotated(history)
-        yield display, history, "", ann or gr.update()
+        yield _display(history), history, "", None, ann  # None 清空旧标注图；图片用后清空，追问不再重复识别
 
     with gr.Blocks(title="尾灯车型识别 Agent") as demo:
         gr.Markdown("## 汽车尾灯车型识别 Agent\n上传图片提问，支持 19 个车型系列；识别由本地流水线完成，AI 只做解释。")
@@ -175,9 +195,9 @@ def build_ui():
                 chat = gr.Chatbot(label="对话", height=480)
                 ann_out = gr.Image(label="识别标注图（红框=亮灯 绿框=灭灯）")
         state = gr.State([{"role": "system", "content": SYSTEM_PROMPT}])
-        txt_in.submit(on_submit, [txt_in, img_in, state], [chat, state, txt_in, ann_out])
+        txt_in.submit(on_submit, [txt_in, img_in, state], [chat, state, txt_in, img_in, ann_out])
         btn = gr.Button("发送")
-        btn.click(on_submit, [txt_in, img_in, state], [chat, state, txt_in, ann_out])
+        btn.click(on_submit, [txt_in, img_in, state], [chat, state, txt_in, img_in, ann_out])
     return demo
 
 
