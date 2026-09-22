@@ -48,7 +48,7 @@ pip install \
 
 ```bash
 pip install ultralytics opencv-python numpy Pillow pandas scipy scikit-learn tqdm \
-            faiss-cpu pytorch-metric-learning requests selenium
+            faiss-cpu pytorch-metric-learning requests gradio
 ```
 
 ### 验证
@@ -71,6 +71,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ├── faiss_index.py            # FAISS 构建与检索
 ├── build_library.py          # 建库程序(尾灯)
 ├── recognize.py              # 识别程序(只尾灯 + 可视化)
+├── eval_recognize.py         # 端到端评估(准确率/未识别率/per-series/--exclude-splits)
 ├── agent_app.py              # Agent 网页问答入口(gradio + OpenAI 兼容 LLM)
 ├── agent_config.example.json # Agent API 配置模板(复制为 agent_config.json 填 key)
 ├── build_all.py              # 一键训练+建库
@@ -79,8 +80,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ├── config.py                 # VMMRdb 配置(数据路径/阈值)
 ├── survey_vmmr.py            # 扫 VMMRdb 归并系列 + 剔除稀疏
 ├── requirements.txt
-├── 需求分析.md / 原理.md / *-技术设计.md
-├── docs/实施计划/            # 实施计划文档
+├── docs/                     # 需求分析/原理/技术设计/数据标注规范/更新日志
+├── docs/实施计划/            # 实施计划文档(待实施/已完成)
 ├── data/
 │   ├── raw/{车型}/           # 原始图(VMMRdb 全量 9170 车型目录)
 │   ├── annotations/          # 标注 JSON
@@ -88,7 +89,8 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 │   ├── vmmr_series.json      # VMMRdb 系列清单(survey 产,gitignore)
 │   ├── orientation_dataset/  # 朝向数据集
 │   ├── parts_dataset/        # 部件数据集
-│   ├── taillight_dataset/    # 尾灯特征训练集
+│   ├── taillight_dataset/    # 尾灯特征训练集(train 3188/val 392/test 411 裁剪)
+│   │   └── manifest.json     # 原图级 split 清单(eval --exclude-splits 用)
 │   └── features/             # FAISS 库 + 元数据(含 year)
 └── runs/
     ├── cls/orientation/                      # 朝向分类器
@@ -102,8 +104,10 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 ```bash
 conda activate carident
-python recognize.py data/raw/acura_mdx_2007/00101_59bqNeCJGMt_600x450.jpg
+python recognize.py data/raw/volkswagen_jetta_1992/volkswagen_jetta_1992_1.jpg
 ```
+
+> 示例必须是 19 个库内系列的图；库外车型（如 acura/buick）会被强行归到最像的库内系列或标"未知"。
 
 输出到 `{图名}_recognize/`:结果图(标注车型 + 置信度)+ `{图名}_result.json`。
 
@@ -199,12 +203,21 @@ python recognize.py <图片或目录>   # 传目录则批量识别该目录所�
 | 模型 | 产出 | 指标 |
 |---|---|---|
 | 朝向分类器 | runs/cls/orientation | front/rear/side 三类 |
-| 部件检测器 | runs/detect/parts_v2 | **taillight mAP50=0.99, recall=0.967** |
-| 尾灯嵌入网络 | runs/embedder/taillight | **val R@1=0.917**(目标 ≥0.70) |
+| 部件检测器 | runs/detect/parts_v2 | taillight mAP50≈0.98（旧 val 集口径；现 val 42 图整体 mAP50=0.911，待重测） |
+| 尾灯嵌入网络 | runs/embedder/taillight | val R@1 **待重测**（旧重复数据口径 0.731；新 val 392 图） |
 
-特征库:`data/features/taillight_index.faiss` + `taillight_meta.json`。
+特征库:`data/features/taillight_index.faiss` + `taillight_meta.json`（19 系列 / 3188 条，2026-09-02 去重重建）。
 
-端到端识别验证(库内车型):acura(尾灯)**0.997**、audi(尾灯)**0.994**。
+**端到端真实基线**(854 图，`eval_recognize.py --exclude-splits train`，2026-09-02)：
+
+| 指标 | 值 |
+|---|---|
+| top1 准确率 | **36.4%** (311/854) |
+| 有尾灯时准确率 | **90.1%** (311/345) |
+| 未识别尾灯率 | 59.6% (509/854) — 主瓶颈 |
+| 误识别率 | 4.0% (34/854) |
+
+> 旧口径 40.1% 含"检索到自己"的虚高（eval 图与建库 train 图重叠）；现已用 `manifest.json` 按原图排除 train 图。
 
 ## 关键设计决策
 
@@ -215,16 +228,20 @@ python recognize.py <图片或目录>   # 传目录则批量识别该目录所�
 
 ## 数据局限
 
-- data/raw 现含 VMMRdb 全量(9170 车型目录),特征库已用 VMMRdb 50 系列子集验证(见 [docs/实施计划/](docs/实施计划/))。
-- 部件检测器漏检:buick/cadillac 尾灯样本少(buick 5、cadillac 2),**不是 rear 图少**,是部件检测器只训练了 acura+audi、在这两车型上漏检尾灯(check 显示 buick 58/62、cadillac 43/45 张 rear 图无尾灯),需补标注+重训部件检测器。
-- 库外图置信度低(合理,不匹配)。
+- data/raw 含 VMMRdb 全量(9170 车型目录);当前训练/库为 **19 系列**子集(`train_series.json`,每类 ≤200 图)。
+- **未识别尾灯率 59.6% 是主瓶颈**,两个来源:
+  - **车辆检测漏皮卡**:COCO 预训练的 yolov8s 不认识老款皮卡,silverado/f150 评估时 0/12、0/18(车辆阶段就漏检,加 truck 类无效,需微调车辆检测器)。
+  - **部件检测器漏尾灯**:只标注训练了 acura/audi/bmw/bentley,未标注车型漏检 68-75%(如 prius 44/50)。
+- 库内亮灯样本极少(9/3188),亮/灭状态过滤实际无区分度。
+- 库外图置信度低(合理,不匹配);老年份样本少的车型易被相似车型以微弱优势抢走 top1。
 
 ## 后续优化
 
-- 扩车型到 20-50,补 rear 图(尤其 cadillac/buick,含灭灯样本)。
-- 系统评估脚本(批量 Recall@K,目前为单图验证)。
-- 增量入库(新车型不重训)。
-- 视频流识别(Phase 4 扩展)。
+- **微调车辆检测器救皮卡漏检**(对 59.6% 未识别率贡献最大的单点)。
+- 补标漏检车型尾灯框(prius/ford_mustang 等)→ 重训部件检测器。
+- 重测 R@1(新去重 val 集 392 图) + 可选 embedder 去重数据重训。
+- 置信度改 margin 标定(top1 与次类别差距过小判"未知")。
+- 增量入库(新车型不重训)、视频流识别(Phase 4 扩展)。
 
 ## 文档
 
@@ -233,7 +250,8 @@ python recognize.py <图片或目录>   # 传目录则批量识别该目录所�
 - [朝向识别-技术设计.md](docs/朝向识别-技术设计.md)
 - [特征提取网络-技术设计.md](docs/特征提取网络-技术设计.md)
 - [交互式标注工具-技术设计.md](docs/交互式标注工具-技术设计.md)
-- [部件识别-技术设计.md](docs/部件识别-技术设计.md) - 8 类部件检测器（taillight mAP50=0.99）
+- [部件识别-技术设计.md](docs/部件识别-技术设计.md) - 8 类部件检测器
 - [尾灯定位-技术设计.md](docs/尾灯定位-技术设计.md) - 部件检测器定位尾灯 + 亮灭判定
 - [识别程序-技术设计.md](docs/识别程序-技术设计.md) - 只尾灯识别 + 可视化（recognize.py）
 - [数据标注规范.md](docs/数据标注规范.md) - 部件类别/朝向/数据组织/划分
+- [更新日志.md](docs/更新日志.md) - 按日期的变更记录
