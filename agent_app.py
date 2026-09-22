@@ -122,8 +122,8 @@ def run_agent(messages):
             msg = _chat_request(cfg, messages)
         except requests.RequestException as e:
             return finish(f"API 请求失败：{e}")
-        except (KeyError, IndexError):
-            return finish("API 返回格式异常（响应里没有 choices），请检查 base_url / model 配置是否正确。")
+        except (ValueError, KeyError, IndexError) as e:  # 200 但 body 非预期格式
+            return finish(f"API 返回格式异常（检查 base_url/model 是否正确）：{e}")
         if msg.get("tool_calls"):
             messages.append({"role": "assistant", "content": msg.get("content") or "",
                              "tool_calls": msg["tool_calls"]})
