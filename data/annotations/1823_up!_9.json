@@ -1,0 +1,40 @@
+{
+  "image": "data/annotate_rear/1823_up!/9.jpg",
+  "model": "1823_up!",
+  "view": "rear",
+  "vehicle_box": [
+    254,
+    218,
+    1031,
+    644
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        560,
+        313,
+        608,
+        432
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        293,
+        304,
+        329,
+        427
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        416,
+        226,
+        521,
+        249
+      ]
+    }
+  ]
+}

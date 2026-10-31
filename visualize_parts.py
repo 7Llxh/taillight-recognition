@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""部件检测器可视化：在图上画 8 类部件框，人工判断检测准确度。
+"""部件检测器可视化：在图上画 10 类部件框，人工判断检测准确度。
 
 流程：车辆检测(YOLOv8s) -> 裁剪 -> 部件检测器(8类) -> 框映射回原图 -> 画框保存。
 每类部件不同颜色 + 标签 + 置信度，车辆框（绿）一并画出。
@@ -22,12 +22,15 @@ from detect_vehicle import _get_model, MODEL_PATH, _filter_vehicle_boxes, PARTS_
 
 # 8 类部件颜色（BGR）
 PART_COLORS = {
-    "taillight": (0, 0, 255), "headlight": (255, 255, 0),
+    "taillight": (0, 0, 255),
+    "bumper_light": (0, 100, 255), "high_mount_stop": (0, 0, 140),
+    "headlight": (255, 255, 0),
     "mirror": (255, 0, 255), "window": (0, 255, 255),
     "wheel": (128, 128, 0), "plate": (0, 128, 255),
     "grille": (255, 128, 0), "exhaust": (200, 200, 0),
 }
-CONF = 0.25  # 部件检测置信度阈值（与 detect_taillights 一致）
+CONF = 0.20  # 部件检测置信度阈值（与 detect_taillights 一致）
+TTA = True   # 与 detect_vehicle._predict_parts 一致，提升小目标召回
 IMG_EXTS = (".jpg", ".jpeg", ".png", ".webp")
 
 
@@ -45,7 +48,7 @@ def visualize_one(image_path):
         print("读图失败:", image_path)
         return
     h, w = img.shape[:2]
-    res = _get_model(MODEL_PATH)(img, classes=[2, 5, 7], conf=0.4)[0]
+    res = _get_model(MODEL_PATH)(img, classes=[2], conf=0.4)[0]
     parts_model = _get_model(PARTS_MODEL_PATH)
     names = parts_model.names  # {0: 'taillight', ...}
     out = img.copy()
@@ -56,7 +59,7 @@ def visualize_one(image_path):
         x1, y1, x2, y2 = box.xyxy[0].int().tolist()
         cv2.rectangle(out, (x1, y1), (x2, y2), (0, 255, 0), 2)  # 车辆框（绿）
         vc = img[y1:y2, x1:x2]
-        pres = parts_model.predict(vc, conf=CONF, verbose=False)[0]
+        pres = parts_model.predict(vc, conf=CONF, augment=TTA, verbose=False)[0]
         if pres.boxes is None:
             continue
         for pb in pres.boxes:

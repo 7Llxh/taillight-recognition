@@ -1,0 +1,121 @@
+{
+  "image": "data/annotate_rear/105_马自达6/7.jpg",
+  "model": "105_马自达6",
+  "view": "rear",
+  "vehicle_box": [
+    276,
+    158,
+    1001,
+    720
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        883,
+        307,
+        970,
+        398
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        301,
+        324,
+        407,
+        396
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        777,
+        309,
+        900,
+        394
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        377,
+        312,
+        508,
+        401
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        816,
+        535,
+        936,
+        574
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        355,
+        543,
+        469,
+        577
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        380,
+        168,
+        903,
+        284
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        894,
+        586,
+        997,
+        721
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        282,
+        571,
+        391,
+        713
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        800,
+        583,
+        847,
+        625
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        433,
+        590,
+        482,
+        627
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        541,
+        366,
+        739,
+        438
+      ]
+    }
+  ]
+}

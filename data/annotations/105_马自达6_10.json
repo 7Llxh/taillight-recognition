@@ -1,0 +1,40 @@
+{
+  "image": "data/annotate_rear/105_马自达6/10.jpg",
+  "model": "105_马自达6",
+  "view": "rear",
+  "vehicle_box": [
+    58,
+    202,
+    1116,
+    768
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        600,
+        371,
+        830,
+        466
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        797,
+        365,
+        928,
+        466
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        768,
+        630,
+        900,
+        675
+      ]
+    }
+  ]
+}

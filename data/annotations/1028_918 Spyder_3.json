@@ -1,0 +1,31 @@
+{
+  "image": "data/new_annotate/1028_918 Spyder/3.jpg",
+  "model": "1028_918 Spyder",
+  "view": "rear",
+  "vehicle_box": [
+    180,
+    232,
+    1066,
+    739
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        863,
+        379,
+        1044,
+        466
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        226,
+        426,
+        513,
+        516
+      ]
+    }
+  ]
+}

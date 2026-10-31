@@ -1,0 +1,130 @@
+{
+  "image": "data/annotate_rear/145_CR-V/7.jpg",
+  "model": "145_CR-V",
+  "view": "rear",
+  "vehicle_box": [
+    243,
+    81,
+    1041,
+    773
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        296,
+        168,
+        497,
+        354
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        792,
+        160,
+        988,
+        352
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        359,
+        513,
+        463,
+        543
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        827,
+        513,
+        919,
+        538
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        541,
+        107,
+        746,
+        138
+      ]
+    },
+    {
+      "label": "mirror",
+      "box": [
+        967,
+        252,
+        1039,
+        316
+      ]
+    },
+    {
+      "label": "mirror",
+      "box": [
+        245,
+        248,
+        321,
+        326
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        363,
+        132,
+        910,
+        273
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        902,
+        613,
+        1027,
+        758
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        265,
+        618,
+        368,
+        760
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        535,
+        323,
+        730,
+        396
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        839,
+        588,
+        942,
+        632
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        341,
+        582,
+        455,
+        633
+      ]
+    }
+  ]
+}

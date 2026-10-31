@@ -14,10 +14,10 @@ DIM = 512
 
 
 def build_faiss_index(features):
-    """构建 IndexFlatIP（内积；配 L2 归一化向量 = cosine）。features (N,512)。"""
+    """构建 IndexFlatIP（内积；配 L2 归一化向量 = cosine）。维度从特征推断。"""
     feats = np.ascontiguousarray(features, dtype=np.float32)
     faiss.normalize_L2(feats)  # 确保归一化
-    index = faiss.IndexFlatIP(DIM)
+    index = faiss.IndexFlatIP(feats.shape[1])
     index.add(feats)
     return index
 

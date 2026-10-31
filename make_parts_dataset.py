@@ -2,7 +2,7 @@
 """从标注 JSON 生成部件检测数据集（YOLO detection 格式）。
 
 复制原图 + 生成部件框 labels（YOLO xywh 归一化），划分 train/val（8:2），
-生成 data.yaml。
+生成 data.yaml。部件类别 10 类（3 类车尾灯 + 7 类原有部件）。
 """
 import glob
 import json
@@ -17,8 +17,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ANN = os.path.join(HERE, "data", "annotations")
 OUT = os.path.join(HERE, "data", "parts_dataset")
-PARTS = ["taillight", "headlight", "mirror", "window", "wheel",
-         "plate", "grille", "exhaust"]
+PARTS = ["taillight", "bumper_light", "high_mount_stop",
+         "headlight", "mirror", "window", "wheel", "plate", "grille", "exhaust"]
 SEED = 42
 
 

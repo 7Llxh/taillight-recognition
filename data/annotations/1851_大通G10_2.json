@@ -1,0 +1,58 @@
+{
+  "image": "data/annotate_rear/1851_大通G10/2.jpg",
+  "model": "1851_大通G10",
+  "view": "rear",
+  "vehicle_box": [
+    321,
+    74,
+    964,
+    740
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        810,
+        287,
+        963,
+        391
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        323,
+        287,
+        472,
+        390
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        875,
+        565,
+        949,
+        611
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        338,
+        565,
+        405,
+        607
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        574,
+        85,
+        711,
+        118
+      ]
+    }
+  ]
+}

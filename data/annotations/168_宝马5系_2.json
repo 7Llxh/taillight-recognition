@@ -1,0 +1,94 @@
+{
+  "image": "data/annotate_rear/168_宝马5系/2.jpg",
+  "model": "168_宝马5系",
+  "view": "rear",
+  "vehicle_box": [
+    256,
+    138,
+    1026,
+    723
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        760,
+        320,
+        1000,
+        380
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        296,
+        316,
+        522,
+        377
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        944,
+        446,
+        984,
+        533
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        299,
+        455,
+        337,
+        527
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        536,
+        146,
+        738,
+        171
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        387,
+        154,
+        903,
+        265
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        888,
+        574,
+        1019,
+        714
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        263,
+        572,
+        394,
+        718
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        527,
+        360,
+        757,
+        452
+      ]
+    }
+  ]
+}

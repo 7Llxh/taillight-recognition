@@ -1,0 +1,17 @@
+{
+  "image": "data/new_annotate/1023_smart fortwo EV/4.jpg",
+  "model": "1023_smart fortwo EV",
+  "view": "rear",
+  "vehicle_box": null,
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        574,
+        407,
+        647,
+        490
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "image": "data/annotate_rear/2202_萨瓦纳/2.jpg",
+  "model": "2202_萨瓦纳",
+  "view": "rear",
+  "vehicle_box": [
+    314,
+    42,
+    963,
+    803
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        352,
+        341,
+        493,
+        432
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        799,
+        352,
+        941,
+        441
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        839,
+        585,
+        933,
+        625
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        348,
+        577,
+        444,
+        615
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        590,
+        176,
+        710,
+        198
+      ]
+    }
+  ]
+}

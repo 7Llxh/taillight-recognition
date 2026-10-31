@@ -1,0 +1,58 @@
+{
+  "image": "data/annotate_rear/1935_宝骏730/2.jpg",
+  "model": "1935_宝骏730",
+  "view": "rear",
+  "vehicle_box": [
+    329,
+    118,
+    951,
+    717
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        362,
+        298,
+        541,
+        388
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        757,
+        304,
+        935,
+        396
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        357,
+        526,
+        529,
+        566
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        772,
+        526,
+        938,
+        568
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        560,
+        123,
+        735,
+        151
+      ]
+    }
+  ]
+}

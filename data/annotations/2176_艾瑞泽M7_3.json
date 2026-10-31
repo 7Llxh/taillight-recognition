@@ -1,0 +1,58 @@
+{
+  "image": "data/annotate_rear/2176_艾瑞泽M7/3.jpg",
+  "model": "2176_艾瑞泽M7",
+  "view": "rear",
+  "vehicle_box": [
+    271,
+    148,
+    1011,
+    805
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        330,
+        287,
+        774,
+        369
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        768,
+        280,
+        966,
+        376
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        816,
+        551,
+        997,
+        590
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        288,
+        546,
+        474,
+        596
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        566,
+        167,
+        722,
+        193
+      ]
+    }
+  ]
+}

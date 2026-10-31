@@ -1,0 +1,58 @@
+{
+  "image": "data/annotate_rear/2189_撼路者/9.jpg",
+  "model": "2189_撼路者",
+  "view": "rear",
+  "vehicle_box": [
+    349,
+    167,
+    924,
+    712
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        789,
+        320,
+        905,
+        405
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        368,
+        323,
+        485,
+        405
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        813,
+        507,
+        885,
+        555
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        382,
+        507,
+        468,
+        554
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        568,
+        185,
+        713,
+        210
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "image": "data/annotate_rear/1790_QX50（进口）/5.jpg",
+  "model": "1790_QX50（进口）",
+  "view": "rear",
+  "vehicle_box": [
+    261,
+    170,
+    1003,
+    760
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        822,
+        371,
+        994,
+        452
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        276,
+        355,
+        443,
+        446
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        828,
+        615,
+        989,
+        657
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        271,
+        596,
+        430,
+        657
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        574,
+        721,
+        682,
+        757
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        533,
+        188,
+        749,
+        227
+      ]
+    }
+  ]
+}

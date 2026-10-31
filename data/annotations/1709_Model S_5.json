@@ -1,0 +1,12 @@
+{
+  "image": "data/annotate_rear/1709_Model S/5.jpg",
+  "model": "1709_Model S",
+  "view": "front",
+  "vehicle_box": [
+    251,
+    181,
+    1026,
+    696
+  ],
+  "parts": []
+}

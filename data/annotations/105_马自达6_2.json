@@ -1,0 +1,76 @@
+{
+  "image": "data/annotate_rear/105_马自达6/2.jpg",
+  "model": "105_马自达6",
+  "view": "rear",
+  "vehicle_box": [
+    225,
+    228,
+    1057,
+    600
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        504,
+        337,
+        616,
+        390
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        440,
+        327,
+        526,
+        391
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        465,
+        471,
+        547,
+        508
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        231,
+        472,
+        290,
+        501
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        252,
+        330,
+        304,
+        391
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        472,
+        232,
+        557,
+        259
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        229,
+        340,
+        265,
+        391
+      ]
+    }
+  ]
+}

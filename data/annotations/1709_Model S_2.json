@@ -1,0 +1,58 @@
+{
+  "image": "data/annotate_rear/1709_Model S/2.jpg",
+  "model": "1709_Model S",
+  "view": "rear",
+  "vehicle_box": [
+    262,
+    142,
+    1006,
+    663
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        825,
+        340,
+        994,
+        412
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        276,
+        330,
+        454,
+        424
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        799,
+        585,
+        931,
+        616
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        335,
+        582,
+        469,
+        618
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        427,
+        160,
+        822,
+        198
+      ]
+    }
+  ]
+}

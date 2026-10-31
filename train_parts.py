@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""训练 YOLOv8s 部件检测器（8 类部件）。
+"""训练 YOLOv8s 部件检测器（10 类部件：3 类车尾灯 + 7 类原有部件）。
 
 用法（carident 环境）:
     python train_parts.py
@@ -53,6 +53,7 @@ def main():
         # 小样本增强(103 图)：mixup 正则、轻微旋转、末段关 mosaic 提精度
         mixup=0.0,   # 临时关 mixup（float64 双图触发 numpy._ArrayMemoryError），跑通后调回 0.15
         degrees=5.0,
+        perspective=0.0005,   # 轻微透视增强，提升后侧方尾灯鲁棒性
         close_mosaic=10,
         amp=False,
     )

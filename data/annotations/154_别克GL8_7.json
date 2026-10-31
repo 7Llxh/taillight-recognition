@@ -1,0 +1,94 @@
+{
+  "image": "data/annotate_rear/154_别克GL8/7.jpg",
+  "model": "154_别克GL8",
+  "view": "rear",
+  "vehicle_box": [
+    316,
+    123,
+    963,
+    719
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        768,
+        299,
+        956,
+        369
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        329,
+        298,
+        519,
+        366
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        822,
+        529,
+        945,
+        557
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        340,
+        527,
+        454,
+        554
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        502,
+        126,
+        789,
+        154
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        349,
+        151,
+        930,
+        293
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        860,
+        605,
+        960,
+        718
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        316,
+        596,
+        416,
+        718
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        551,
+        388,
+        732,
+        451
+      ]
+    }
+  ]
+}

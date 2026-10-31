@@ -1,0 +1,121 @@
+{
+  "image": "data/annotate_rear/1494_长安CS35/10.jpg",
+  "model": "1494_长安CS35",
+  "view": "rear",
+  "vehicle_box": [
+    253,
+    106,
+    1014,
+    766
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        807,
+        288,
+        981,
+        382
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        298,
+        295,
+        469,
+        390
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        832,
+        513,
+        956,
+        558
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        327,
+        524,
+        452,
+        565
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        574,
+        124,
+        700,
+        151
+      ]
+    },
+    {
+      "label": "mirror",
+      "box": [
+        271,
+        290,
+        313,
+        341
+      ]
+    },
+    {
+      "label": "mirror",
+      "box": [
+        966,
+        285,
+        1011,
+        338
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        404,
+        154,
+        889,
+        276
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        920,
+        608,
+        1013,
+        766
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        262,
+        613,
+        379,
+        763
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        544,
+        354,
+        736,
+        415
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        772,
+        619,
+        817,
+        655
+      ]
+    }
+  ]
+}

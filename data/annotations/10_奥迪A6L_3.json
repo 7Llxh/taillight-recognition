@@ -1,0 +1,130 @@
+{
+  "image": "data/annotate_rear/10_奥迪A6L/3.jpg",
+  "model": "10_奥迪A6L",
+  "view": "rear",
+  "vehicle_box": [
+    255,
+    137,
+    1026,
+    718
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        892,
+        316,
+        981,
+        398
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        285,
+        316,
+        385,
+        410
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        763,
+        315,
+        902,
+        393
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        373,
+        318,
+        524,
+        404
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        822,
+        491,
+        974,
+        535
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        302,
+        497,
+        457,
+        530
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        563,
+        157,
+        718,
+        181
+      ]
+    },
+    {
+      "label": "mirror",
+      "box": [
+        257,
+        274,
+        346,
+        329
+      ]
+    },
+    {
+      "label": "mirror",
+      "box": [
+        922,
+        271,
+        1022,
+        332
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        380,
+        152,
+        916,
+        285
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        888,
+        586,
+        1020,
+        713
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        263,
+        560,
+        385,
+        716
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        533,
+        362,
+        743,
+        440
+      ]
+    }
+  ]
+}

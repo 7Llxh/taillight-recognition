@@ -22,9 +22,9 @@ from orientation import detect_orientation
 from embedder import load_embedder, extract_features
 from faiss_index import load_index, load_meta, search
 
-TL_WEIGHTS = os.path.join(HERE, "runs", "embedder", "taillight", "best.pt")
-TL_INDEX = os.path.join(HERE, "data", "features", "taillight_index.faiss")
-TL_META = os.path.join(HERE, "data", "features", "taillight_meta.json")
+TL_WEIGHTS = os.environ.get("TL_WEIGHTS", os.path.join(HERE, "runs", "embedder", "taillight", "best.pt"))
+TL_INDEX = os.environ.get("TL_INDEX", os.path.join(HERE, "data", "features", "taillight_index.faiss"))
+TL_META = os.environ.get("TL_META", os.path.join(HERE, "data", "features", "taillight_meta.json"))
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 TOP_K = 5
 MIN_CONF = 0.3  # 低于此置信度标"未知"（尾灯 cosine 普遍 0.3-0.7，0.5 太高）
@@ -87,7 +87,8 @@ def _draw(img, box, label, conf, view, color):
                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
 
 
-def recognize(image_path):
+def recognize(image_path, out_dir=None):
+    """识别单图。out_dir 为空时输出到图片同级的 {图名}_recognize/。"""
     _load()
     img = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_COLOR)
     if img is None:
@@ -126,7 +127,8 @@ def recognize(image_path):
             t_lit, _ = _judge_lit(ttc)
             tcolor = (0, 0, 255) if t_lit else (0, 255, 0)
             cv2.rectangle(result_img, (x1+ttx1, y1+tty1), (x1+ttx2, y1+tty2), tcolor, 2)
-        tl = max(tls, key=lambda t: t["conf"])
+        # 合并 inner 后，taillight 类里可能同时有外段和内段；取面积最大的作为主灯
+        tl = max(tls, key=lambda t: (t["box"][2] - t["box"][0]) * (t["box"][3] - t["box"][1]))
         tx1, ty1, tx2, ty2 = tl["box"]
         tc = vcrop[ty1:ty2, tx1:tx2]
         is_lit, _ = _judge_lit(tc)
@@ -142,7 +144,10 @@ def recognize(image_path):
         _draw(result_img, (x1, y1, x2, y2), f"{model} {year_range}", conf, "", color)
 
     stem = os.path.splitext(os.path.basename(image_path))[0]
-    od = f"{os.path.splitext(image_path)[0]}_recognize"
+    if out_dir:
+        od = os.path.join(out_dir, f"{stem}_recognize")
+    else:
+        od = f"{os.path.splitext(image_path)[0]}_recognize"
     os.makedirs(od, exist_ok=True)
     cv2.imencode(".jpg", result_img)[1].tofile(os.path.join(od, f"{stem}_recognize.jpg"))
     with open(os.path.join(od, f"{stem}_result.json"), "w", encoding="utf-8") as f:

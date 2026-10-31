@@ -1,12 +1,19 @@
 # -*- coding: utf-8 -*-
 """交互式标注工具（carident 环境）。
 
-读 data/raw/{车型}/ 图片，自动检测车辆框（绿框参考），人工标部件框 + 选朝向，
-保存到 data/annotations/。部件 8 类（taillight/headlight/mirror/window/wheel/plate/grille/exhaust）。
+读 {data_dir}/{车型}/ 图片（默认 data/raw，递归扫描），自动检测车辆框（绿框参考），
+人工标部件框 + 选朝向，保存到 data/annotations/。
+
+部件 10 类：3 类车尾灯（taillight 主灯 / bumper_light 保险杠灯 /
+high_mount_stop 高位刹车灯）+ headlight/mirror/window/wheel/plate/grille/exhaust。
+车尾灯按物理灯块标，不按功能/颜色标；规则见 docs/数据标注规范.md §3。
+颜色不标；亮灭自动判定；只标真实 rear 图。
 
 用法:
-    python annotate_tool.py                  # 默认：跳到第一个未标注
-    python annotate_tool.py acura_cl_1997     # 指定起始车型（从该车型开始浏览）
+    python annotate_tool.py                                      # 默认 data/raw，跳到第一个未标注
+    python annotate_tool.py acura_cl_1997                        # 指定起始车型
+    python annotate_tool.py --data-dir data/annotate_rear \\
+        --series-file data/first_batch.json                      # 新数据集 sina_rear 首批
 
 操作:
     - 左键拖动: 画当前选中类别的部件框
@@ -15,8 +22,9 @@
     - m: 下一车型第一个未标注图（每车型标几张就换）
     - n: 标注队列下一张（check 产的漏检图，复用 vehicle_box 跳过重检测）
 
-注: 尾灯与其他部件一样人工画框；朝向人工选；亮灭自动判定。
+注: 同一壳体“红上白下”算一颗主灯；后备箱盖/尾门上的独立内段也并入 taillight。
 """
+import argparse
 import glob
 import json
 import os
@@ -36,10 +44,13 @@ OUT_DIR = os.path.join(HERE, "data", "annotations")
 QUEUE_FILE = os.path.join(HERE, "data", "annotate_queue.json")
 os.makedirs(OUT_DIR, exist_ok=True)
 
-PART_LABELS = ["taillight", "headlight", "mirror", "window", "wheel",
+PART_LABELS = ["taillight", "bumper_light", "high_mount_stop",
+               "headlight", "mirror", "window", "wheel",
                "plate", "grille", "exhaust"]
 PART_COLORS = {
-    "taillight": (0, 0, 255), "headlight": (255, 255, 0),
+    "taillight": (0, 0, 255),
+    "bumper_light": (0, 100, 255), "high_mount_stop": (0, 0, 140),
+    "headlight": (255, 255, 0),
     "mirror": (255, 0, 255), "window": (0, 255, 255),
     "wheel": (128, 128, 0), "plate": (0, 128, 255),
     "grille": (255, 128, 0), "exhaust": (200, 200, 0),
@@ -47,14 +58,21 @@ PART_COLORS = {
 VIEW_LABELS = ["rear", "front", "side"]
 
 
-def scan_images():
+def scan_images(data_dir=None, series_filter=None):
+    """递归扫描 {系列}/*.jpg（兼容平铺与多级子目录）。
+
+    series_filter: 只扫描这些系列名（None=全部）。
+    """
+    data_dir = data_dir or DATA_DIR
     imgs = []
-    for model_dir in sorted(glob.glob(os.path.join(DATA_DIR, "*"))):
+    for model_dir in sorted(glob.glob(os.path.join(data_dir, "*"))):
         if not os.path.isdir(model_dir):
             continue
         model = os.path.basename(model_dir)
-        for p in sorted(glob.glob(os.path.join(model_dir, "*"))):
-            if p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+        if series_filter and model not in series_filter:
+            continue
+        for p in sorted(glob.glob(os.path.join(model_dir, "**", "*"), recursive=True)):
+            if os.path.isfile(p) and p.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
                 imgs.append((model, p))
     return imgs
 
@@ -75,9 +93,15 @@ def imread_unicode(path):
 
 
 class AnnoTool:
-    def __init__(self, root, start_model=None):
+    def __init__(self, root, start_model=None, data_dir=None, series_file=None):
         self.root = root
-        self.images = scan_images()
+        self.data_dir = os.path.abspath(data_dir or DATA_DIR)
+        series_filter = None
+        if series_file:
+            with open(series_file, encoding="utf-8") as f:
+                series_filter = set(json.load(f))
+            print(f"只扫描 {len(series_filter)} 个系列（--series-file）")
+        self.images = scan_images(self.data_dir, series_filter)
         self.idx = 0
         self.cur = None
         self.parts = []
@@ -98,7 +122,7 @@ class AnnoTool:
                 self.idx = self.first_unannotated()
             self.load(self.idx)
         else:
-            self.status.config(text=f"未在 {DATA_DIR} 找到图片")
+            self.status.config(text=f"未在 {self.data_dir} 找到图片")
         if self.queue:
             print(f"标注队列: {len(self.queue)} 张需增强（按 n 跳到下一张）")
 
@@ -145,8 +169,14 @@ class AnnoTool:
         self.root.bind("m", lambda e: self.goto_next_model())
 
     def out_path(self, idx=None):
-        i = self.idx if idx is None else idx
-        model, path = self.images[i]
+        # 队列模式（n 键）下 self.idx 仍指向浏览位置，必须用 self.cur 计算文件名，
+        # 否则标注会写到上一张图的 JSON 并继承它的部件框（历史 bug）。
+        if idx is None and self.cur is not None:
+            model = self.cur["model"]
+            path = self.cur["image"]
+        else:
+            i = self.idx if idx is None else idx
+            model, path = self.images[i]
         fname = os.path.splitext(os.path.basename(path))[0]
         return os.path.join(OUT_DIR, f"{model}_{fname}.json")
 
@@ -326,8 +356,13 @@ class AnnoTool:
 
 
 if __name__ == "__main__":
-    start_model = sys.argv[1] if len(sys.argv) > 1 else None
+    ap = argparse.ArgumentParser(description="车辆部件标注工具")
+    ap.add_argument("start_model", nargs="?", default=None, help="从该车型开始浏览")
+    ap.add_argument("--data-dir", default=None, help="图片根目录（默认 data/raw）")
+    ap.add_argument("--series-file", default=None,
+                    help="只标注 JSON list 中的系列（如 data/first_batch.json）")
+    args = ap.parse_args()
     root = tk.Tk()
     root.title("车辆部件标注工具")
-    AnnoTool(root, start_model)
+    AnnoTool(root, args.start_model, args.data_dir, args.series_file)
     root.mainloop()

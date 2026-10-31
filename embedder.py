@@ -29,6 +29,7 @@ class Embedder(nn.Module):
     """
     def __init__(self, embed_dim=EMBED_DIM, pretrained=True):
         super().__init__()
+        self.embed_dim = embed_dim
         weights = models.ResNet50_Weights.IMAGENET1K_V1 if pretrained else None
         resnet = models.resnet50(weights=weights)
         self.backbone = nn.Sequential(*list(resnet.children())[:-2])  # conv1..layer4
@@ -46,9 +47,10 @@ class Embedder(nn.Module):
 
 
 def load_embedder(weights_path, device="cuda"):
-    """加载训练好的 Embedder 权重。"""
-    model = Embedder(pretrained=False)
+    """加载训练好的 Embedder 权重；维度从 checkpoint 自动推断。"""
     state = torch.load(weights_path, map_location=device, weights_only=True)
+    dim = int(state["head.0.weight"].shape[0])
+    model = Embedder(embed_dim=dim, pretrained=False)
     model.load_state_dict(state)
     model.eval().to(device)
     return model
@@ -70,4 +72,5 @@ def extract_features(model, crops, device="cuda", batch_size=32):
         imgs = torch.stack([preprocess(c) for c in batch]).to(device)
         f = model(imgs).cpu().numpy()
         feats.append(f)
-    return np.vstack(feats) if feats else np.zeros((0, EMBED_DIM), dtype=np.float32)
+    dim = getattr(model, "embed_dim", EMBED_DIM)
+    return np.vstack(feats) if feats else np.zeros((0, dim), dtype=np.float32)

@@ -34,6 +34,17 @@ data/annotate_queue.json
 # VMMRdb 系列清单（survey 生成，本地工作文件）
 data/vmmr_series.json
 
+# 新数据集（sina）工作文件：清单/试点/标注集/探测缓存，均本地
+data/new_series.json
+data/pilot_series.json
+data/train_series_combined.json
+data/smoke_series.json
+data/first_batch.json
+data/new_annotate/
+data/rear_probe_cache.json
+data/eval_outputs/
+data/smoke_features/
+
 # 评估产出（eval_recognize 生成，本地）
 eval_results.csv
 
@@ -45,3 +56,21 @@ agent_config.json
 docs/实施计划/
 docs/阶段汇报.md
 docs/CLAUDE.md
+data/annotate_rear/
+data/pilot_series_ids.txt
+
+# sina_rear_v2 重建工作文件（本地）
+data/new_series_v2.json
+data/pilot_series_v2.json
+data/train_series_combined_v2.json
+data/first_batch_v2.json
+data/annotate_rear_v2_staging/
+data/rear_v2_batches/
+data/rear_v2_audit_sample.*
+data/rear_v2_pilot_decision.json
+data/rear_gate_calibration.json
+data/rear_gate_calibration_results.csv
+data/orientation_review/
+data/taillight_dataset_v2/
+data/train_series_core.json
+data/all_series_ids.txt

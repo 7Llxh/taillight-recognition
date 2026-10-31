@@ -1,0 +1,112 @@
+{
+  "image": "data/annotate_rear/1528_艾力绅/7.jpg",
+  "model": "1528_艾力绅",
+  "view": "rear",
+  "vehicle_box": [
+    285,
+    122,
+    997,
+    747
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        775,
+        312,
+        949,
+        349
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        749,
+        341,
+        955,
+        408
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        337,
+        309,
+        508,
+        349
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        326,
+        341,
+        540,
+        410
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        811,
+        574,
+        936,
+        611
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        332,
+        577,
+        471,
+        605
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        560,
+        137,
+        722,
+        162
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        373,
+        163,
+        916,
+        301
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        867,
+        615,
+        977,
+        747
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        318,
+        604,
+        416,
+        744
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        551,
+        363,
+        727,
+        440
+      ]
+    }
+  ]
+}

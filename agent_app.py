@@ -3,7 +3,7 @@
 
 gradio 网页 + OpenAI 兼容 LLM API（requests 直连，配置见 agent_config.json）
 + 工具 recognize_image（包 recognize.recognize）。LLM 只解释结构化结果，
-视觉判别仍由 ArcFace+FAISS 流水线完成。旧 CLI 流水线零改动，本文件纯新增。
+视觉判别仍由 ArcFace+FAISS 流水线完成。支持的车型系列从特征库 meta 动态读取。
 
 用法（carident 环境）:
     python agent_app.py            # http://127.0.0.1:7860
@@ -40,11 +40,8 @@ def load_config():
     return cfg
 
 
-SYSTEM_PROMPT = """你是汽车尾灯车型识别系统的问答助手。系统只通过尾灯识别车型（非尾部或检测不到尾灯则不识别），
-底层是 ResNet50+ArcFace 特征 + FAISS 检索（图像检索，非分类），支持的车型系列（19个）：
-audi_a4, bmw_325i, bmw_328i, chevrolet_silverado, dodge_charger, ford_f150, ford_focus,
-ford_mustang, honda_accord, honda_civic, hyundai_sonata, jeep_grand_cherokee, mini_cooper,
-nissan_altima, subaru_outback, toyota_camry, toyota_corolla, toyota_prius, volkswagen_jetta。
+SYSTEM_PROMPT_TEMPLATE = """你是汽车尾灯车型识别系统的问答助手。系统只通过尾灯识别车型（非尾部或检测不到尾灯则不识别），
+底层是 ResNet50+ArcFace 特征 + FAISS 检索（图像检索，非分类）。{series_summary}
 
 用户上传图片后，你调用 recognize_image 工具识别（image_path 从用户消息里的
 [用户上传图片路径: ...] 取），然后用中文通俗解释结果。工具返回 results 数组，每辆车一项：
@@ -56,10 +53,30 @@ nissan_altima, subaru_outback, toyota_camry, toyota_corolla, toyota_prius, volks
 1. confidence 是相似度不是概率。若 topk 里不同车型相似度挤在一起（差距 < 0.03），
    必须说明"结果存疑，两个候选很接近"，不要把 top1 说成确定答案。
 2. "未识别到车尾灯"要解释为检测环节问题（车辆漏检/尾灯漏检/朝向非尾部），
-   而不是"这车没有尾灯"；可说明这是系统当前主要短板（未识别率约60%）。
-3. 如实报告置信度数值和候选，不夸大不隐藏。库外车型（19个之外）会被强行归到
-   最像的一个，若用户问的车不在支持列表，明确说明不支持。
+   而不是"这车没有尾灯"；可说明这是系统当前主要短板（开放环境下未识别率可能接近一半）。
+3. 如实报告置信度数值和候选，不夸大不隐藏。库外车型会被强行归到最像的一个，
+   若用户问的车不在返回的候选里，明确说明可能不支持。
 4. 图片相关的问题一律先调工具看结果，不要凭空猜测图片内容（你看不到图）。"""
+
+
+def _series_summary(max_show=20):
+    """从特征库 meta 动态生成支持系列摘要（库可能很大，只展示前 N 个）。"""
+    meta_path = os.path.join(HERE, "data", "features", "taillight_meta.json")
+    try:
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        series = sorted({m["model_series"] for m in meta})
+    except Exception:
+        series = []
+    if not series:
+        return "当前特征库为空或尚未构建，请先建库。"
+    shown = ", ".join(series[:max_show])
+    more = " 等" if len(series) > max_show else ""
+    return f"当前库支持 {len(series)} 个车型系列，例如：{shown}{more}。"
+
+
+def build_system_prompt():
+    return SYSTEM_PROMPT_TEMPLATE.format(series_summary=_series_summary())
 
 TOOLS_SPEC = [{
     "type": "function",
@@ -194,7 +211,7 @@ def build_ui():
             with gr.Column():
                 chat = gr.Chatbot(label="对话", height=480)
                 ann_out = gr.Image(label="识别标注图（红框=亮灯 绿框=灭灯）")
-        state = gr.State([{"role": "system", "content": SYSTEM_PROMPT}])
+        state = gr.State([{"role": "system", "content": build_system_prompt()}])
         txt_in.submit(on_submit, [txt_in, img_in, state], [chat, state, txt_in, img_in, ann_out])
         btn = gr.Button("发送")
         btn.click(on_submit, [txt_in, img_in, state], [chat, state, txt_in, img_in, ann_out])

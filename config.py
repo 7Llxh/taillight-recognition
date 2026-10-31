@@ -22,5 +22,5 @@ SUBSET_MIN_IMGS = 30
 SERIES_FILE = os.path.join(HERE, "data", "vmmr_series.json")  # survey 产的系列清单
 DATA_DIR = os.path.join(HERE, "data")
 
-# === 嵌入维度（与 embedder.py 一致）===
-EMBED_DIM = 512
+# === 嵌入维度（与 embedder.py 一致；可用环境变量 EMBED_DIM 覆盖）===
+EMBED_DIM = int(os.environ.get("EMBED_DIM", "512"))

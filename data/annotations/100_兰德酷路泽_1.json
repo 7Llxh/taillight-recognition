@@ -1,0 +1,53 @@
+{
+  "image": "data/new_annotate/100_兰德酷路泽/1.jpg",
+  "model": "100_兰德酷路泽",
+  "view": "rear",
+  "vehicle_box": null,
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        466,
+        316,
+        633,
+        418
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        171,
+        327,
+        256,
+        413
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        533,
+        469,
+        590,
+        516
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        152,
+        468,
+        188,
+        504
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        360,
+        188,
+        449,
+        213
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "image": "data/annotate_rear/119_宝马3系/3.jpg",
+  "model": "119_宝马3系",
+  "view": "rear",
+  "vehicle_box": [
+    275,
+    160,
+    1018,
+    716
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        899,
+        327,
+        991,
+        405
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        307,
+        321,
+        396,
+        404
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        783,
+        335,
+        908,
+        405
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        384,
+        326,
+        505,
+        394
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        296,
+        463,
+        329,
+        588
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        966,
+        471,
+        995,
+        590
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        579,
+        176,
+        725,
+        207
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        398,
+        174,
+        914,
+        296
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        889,
+        546,
+        1019,
+        713
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        282,
+        563,
+        416,
+        722
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        536,
+        346,
+        757,
+        433
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        825,
+        568,
+        936,
+        627
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        368,
+        568,
+        462,
+        621
+      ]
+    }
+  ]
+}

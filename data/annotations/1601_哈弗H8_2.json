@@ -1,0 +1,112 @@
+{
+  "image": "data/annotate_rear/1601_哈弗H8/2.jpg",
+  "model": "1601_哈弗H8",
+  "view": "rear",
+  "vehicle_box": [
+    271,
+    55,
+    1003,
+    727
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        785,
+        249,
+        972,
+        360
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        316,
+        252,
+        513,
+        354
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        830,
+        479,
+        984,
+        519
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        305,
+        476,
+        455,
+        513
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        563,
+        87,
+        725,
+        118
+      ]
+    },
+    {
+      "label": "window",
+      "box": [
+        380,
+        109,
+        914,
+        248
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        886,
+        586,
+        1003,
+        724
+      ]
+    },
+    {
+      "label": "wheel",
+      "box": [
+        284,
+        580,
+        437,
+        725
+      ]
+    },
+    {
+      "label": "plate",
+      "box": [
+        547,
+        313,
+        735,
+        388
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        821,
+        544,
+        916,
+        600
+      ]
+    },
+    {
+      "label": "exhaust",
+      "box": [
+        363,
+        546,
+        458,
+        597
+      ]
+    }
+  ]
+}

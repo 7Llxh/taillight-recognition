@@ -6,9 +6,13 @@
 
 详见 朝向识别-技术设计.md。
 """
+import os
+
 from ultralytics import YOLO
 
-ORIENTATION_MODEL_PATH = "runs/cls/orientation/weights/best.pt"
+ORIENTATION_MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "runs", "cls", "orientation", "weights", "best.pt")
 # ImageFolder 按字母序：front < rear < side，与训练时类别顺序一致
 CLASSES = ["front", "rear", "side"]
 CONF_THRESHOLD = 0.6  # 低于此值输出 uncertain
@@ -23,6 +27,18 @@ def _get_model():
     return _model
 
 
+def detect_orientation_probs(vehicle_crop):
+    """返回原始三分类概率，不做 uncertain 阈值。"""
+    res = _get_model().predict(vehicle_crop, imgsz=224, verbose=False)[0]
+    probs = res.probs
+    top = int(probs.top1)
+    return {
+        "top1": CLASSES[top],
+        "confidence": float(probs.top1conf),
+        "probs": {CLASSES[i]: float(probs.data[i]) for i in range(len(CLASSES))},
+    }
+
+
 def detect_orientation(vehicle_crop, conf_threshold=CONF_THRESHOLD):
     """识别单辆车的朝向。
 
@@ -32,15 +48,12 @@ def detect_orientation(vehicle_crop, conf_threshold=CONF_THRESHOLD):
     返回:
         {"view": front|rear|side|uncertain, "confidence": float, "raw_probs": {...}}
     """
-    res = _get_model().predict(vehicle_crop, imgsz=224, verbose=False)[0]
-    probs = res.probs
-    top = int(probs.top1)
-    conf = float(probs.top1conf)
-    view = CLASSES[top] if conf >= conf_threshold else "uncertain"
+    raw = detect_orientation_probs(vehicle_crop)
+    view = raw["top1"] if raw["confidence"] >= conf_threshold else "uncertain"
     return {
         "view": view,
-        "confidence": conf,
-        "raw_probs": {CLASSES[i]: float(probs.data[i]) for i in range(len(CLASSES))},
+        "confidence": raw["confidence"],
+        "raw_probs": raw["probs"],
     }
 
 
@@ -55,7 +68,7 @@ if __name__ == "__main__":
     if img is None:
         print("读图失败:", path); sys.exit(1)
     h, w = img.shape[:2]
-    r = gvm(MODEL_PATH)(img, classes=[2, 5, 7], conf=0.4)[0]
+    r = gvm(MODEL_PATH)(img, classes=[2], conf=0.4)[0]
     for box in _filter_vehicle_boxes(r.boxes, h, w):
         x1, y1, x2, y2 = box.xyxy[0].int().tolist()
         ori = detect_orientation(img[y1:y2, x1:x2])

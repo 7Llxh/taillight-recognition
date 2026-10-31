@@ -1,0 +1,67 @@
+{
+  "image": "data/annotate_rear/2086_起亚KX3傲跑/2.jpg",
+  "model": "2086_起亚KX3傲跑",
+  "view": "rear",
+  "vehicle_box": [
+    262,
+    52,
+    1016,
+    714
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        780,
+        221,
+        970,
+        318
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        304,
+        226,
+        510,
+        318
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        919,
+        337,
+        981,
+        407
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        304,
+        344,
+        362,
+        416
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        557,
+        79,
+        732,
+        103
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        608,
+        521,
+        685,
+        569
+      ]
+    }
+  ]
+}

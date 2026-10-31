@@ -6,11 +6,16 @@ import os
 # COCO 类别：2=car（含轿车/SUV/皮卡；去掉 5=bus/7=truck，避免 Per-Class NMS 重复框）
 VEHICLE_CLASSES = [2]
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
 # 车辆检测模型（yolov8s 比 yolov8n 精度高；首次使用自动下载）
-MODEL_PATH = "weights/yolov8s.pt"
-# 部件检测模型（本项目训练，8 类部件，含 taillight）
-PARTS_MODEL_PATH = "runs/detect/parts_v2/weights/best.pt"
-# 尾灯在部件检测器类别中的索引（names=[taillight, headlight, ...]）
+MODEL_PATH = os.path.join(_HERE, "weights", "yolov8s.pt")
+# 部件检测模型（本项目训练，10 类部件：3 类车尾灯 + 7 类原有部件）
+PARTS_MODEL_PATH = os.path.join(_HERE, "runs", "detect", "parts_v2", "weights", "best.pt")
+# 车尾灯 3 类（按物理位置；后备箱盖内段并入主灯）
+REAR_LIGHT_CLASSES = ("taillight", "bumper_light", "high_mount_stop")
+# 前脸部件：作为“非车尾”的否决证据
+FRONT_PART_CLASSES = ("headlight", "grille")
+# 兼容旧代码：主灯索引。实际推理按类别名字查，不依赖顺序。
 TAILLIGHT_CLS = 0
 
 # 车辆框后处理过滤阈值（过滤误检）
@@ -20,8 +25,10 @@ VEHICLE_ASPECT_RANGE = (0.25, 4.0)  # 车辆宽高比合理范围
 # 亮/灭灯判定阈值：尾灯裁剪图 V 通道均值（亮度）≥ 此值视为亮灯
 TAILLIGHT_MIN_V = 200  # V通道均值>=此值视为亮灯（白天灭灯V普遍65-110，调高避免误判）
 
-# 部件检测置信度阈值
-PARTS_CONF = 0.25
+# 部件检测置信度阈值（2026-10-29：0.25→0.20；配合 TTA，val 召回 85%→91%）
+PARTS_CONF = 0.20
+# 推理时开 TTA（翻转/多尺度融合），提升小目标召回；约 2x 推理耗时
+PARTS_TTA = True
 
 _MODEL_CACHE = {}
 
@@ -78,23 +85,58 @@ def detect_vehicle_full(image_path, conf=0.4):
     return regions, img
 
 
-def detect_taillights(vehicle_crop, conf=PARTS_CONF):
-    """用部件检测器在车辆裁剪图中定位尾灯框。
+def _model_names(model):
+    """ultralytics 的 names 可能是 dict 或 list，统一成 {int: str}。"""
+    names = model.names
+    if isinstance(names, dict):
+        return {int(k): v for k, v in names.items()}
+    return {i: v for i, v in enumerate(names)}
 
-    返回尾灯框列表，box 为相对车辆裁剪图的坐标 (x1,y1,x2,y2)，含 conf。
-    用部件检测器替代旧的 HSV 红色分割（更准、灭灯也鲁棒）。
-    """
+
+def _predict_parts(vehicle_crop, conf=PARTS_CONF, tta=PARTS_TTA):
+    """部件检测器推理，返回 [{box, conf, cls}]（cls 为类别名）。"""
     model = _get_model(PARTS_MODEL_PATH)
-    res = model.predict(vehicle_crop, conf=conf, iou=0.45, verbose=False)[0]
-    taillights = []
+    names = _model_names(model)
+    res = model.predict(vehicle_crop, conf=conf, iou=0.45, augment=tta, verbose=False)[0]
+    out = []
     if res.boxes is None:
-        return taillights
+        return out
     for box in res.boxes:
-        if int(box.cls) != TAILLIGHT_CLS:
-            continue
+        cls_id = int(box.cls)
         x1, y1, x2, y2 = box.xyxy[0].int().tolist()
-        taillights.append({"box": (x1, y1, x2, y2), "conf": float(box.conf)})
-    return taillights
+        out.append({"box": (x1, y1, x2, y2), "conf": float(box.conf),
+                    "cls": names.get(cls_id, str(cls_id))})
+    return out
+
+
+def detect_rear_lights(vehicle_crop, conf=PARTS_CONF, tta=PARTS_TTA):
+    """检测车尾 3 类灯：taillight / bumper_light / high_mount_stop。
+
+    返回 [{box, conf, cls}]，box 为相对车辆裁剪图的坐标。
+    """
+    return [d for d in _predict_parts(vehicle_crop, conf, tta)
+            if d["cls"] in REAR_LIGHT_CLASSES]
+
+
+def detect_taillights(vehicle_crop, conf=PARTS_CONF, tta=PARTS_TTA):
+    """兼容旧调用：只返回主灯 taillight 的框 [{box, conf, cls}]。"""
+    return [d for d in _predict_parts(vehicle_crop, conf, tta)
+            if d["cls"] == "taillight"]
+
+
+def detect_front_parts(vehicle_crop, conf=PARTS_CONF, tta=PARTS_TTA):
+    """返回前大灯/格栅框，作为非车尾的否决证据。"""
+    return [d for d in _predict_parts(vehicle_crop, conf, tta)
+            if d["cls"] in FRONT_PART_CLASSES]
+
+
+def detect_vehicle_boxes(image, conf=0.25, imgsz=640):
+    """检测车辆框（car-only），返回过滤后的 ultralytics Box 列表。"""
+    model = _get_model(MODEL_PATH)
+    res = model.predict(image, classes=VEHICLE_CLASSES, conf=conf,
+                        imgsz=imgsz, verbose=False)[0]
+    h, w = image.shape[:2]
+    return _filter_vehicle_boxes(res.boxes, h, w)
 
 
 def _judge_lit(crop):

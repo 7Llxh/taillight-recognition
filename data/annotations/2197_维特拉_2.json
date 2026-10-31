@@ -1,0 +1,67 @@
+{
+  "image": "data/annotate_rear/2197_维特拉/2.jpg",
+  "model": "2197_维特拉",
+  "view": "rear",
+  "vehicle_box": [
+    268,
+    62,
+    1019,
+    729
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        293,
+        246,
+        472,
+        352
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        810,
+        246,
+        981,
+        357
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        849,
+        469,
+        945,
+        505
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        346,
+        466,
+        463,
+        505
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        596,
+        541,
+        689,
+        590
+      ]
+    },
+    {
+      "label": "high_mount_stop",
+      "box": [
+        574,
+        78,
+        713,
+        112
+      ]
+    }
+  ]
+}

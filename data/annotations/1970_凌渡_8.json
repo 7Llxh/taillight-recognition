@@ -1,0 +1,49 @@
+{
+  "image": "data/annotate_rear/1970_凌渡/8.jpg",
+  "model": "1970_凌渡",
+  "view": "rear",
+  "vehicle_box": [
+    278,
+    144,
+    1005,
+    715
+  ],
+  "parts": [
+    {
+      "label": "taillight",
+      "box": [
+        810,
+        307,
+        989,
+        373
+      ]
+    },
+    {
+      "label": "taillight",
+      "box": [
+        295,
+        309,
+        483,
+        369
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        846,
+        421,
+        978,
+        460
+      ]
+    },
+    {
+      "label": "bumper_light",
+      "box": [
+        302,
+        433,
+        430,
+        458
+      ]
+    }
+  ]
+}
