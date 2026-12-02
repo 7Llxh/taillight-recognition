@@ -54,6 +54,12 @@ pip install ultralytics opencv-python numpy Pillow pandas scipy scikit-learn tqd
             faiss-cpu pytorch-metric-learning requests gradio
 ```
 
+**安装本项目包**（一次即可；之后可在任意目录使用 `python -m carident...`）：
+
+```bash
+pip install -e .
+```
+
 ### 验证
 
 ```bash
@@ -64,30 +70,21 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ## 项目结构
 
 ```
-├── detect_vehicle.py        # 车辆检测 + 部件检测器定位 3 类车尾灯 + 亮灭判定
-├── orientation.py            # 朝向识别(front/rear/side)
-├── annotate_tool.py          # 交互式标注工具(10 类部件框 + 朝向;支持 --data-dir/--series-file)
-├── make_orientation_dataset.py / train_orientation.py / eval_orientation.py
-├── make_parts_dataset.py / train_parts.py
-├── make_taillight_dataset.py # 原图级切分 + 3 类灯裁剪 + light_type
-├── embedder.py / train_embedder.py          # ResNet50 + ArcFace 嵌入网络(维度可配)
-├── faiss_index.py            # FAISS 构建与检索(维度自适应)
-├── build_library.py          # 建库/增量追加(--append)
-├── recognize.py              # 识别程序(主灯检索 + 可视化)
-├── eval_recognize.py         # 端到端评估(准确率/未识别率/per-series/--exclude-splits)
-├── agent_app.py              # Agent 网页问答入口(系列列表从 meta 动态读取)
+├── pyproject.toml            # 包定义（src 布局；pip install -e .）
+├── src/carident/             # 实现（Python 包）
+│   ├── paths.py              # 项目根 / data / runs / weights / features 路径常量
+│   ├── config.py             # 配置(数据路径/阈值/EMBED_DIM)
+│   ├── models/               # detect_vehicle / orientation / embedder / faiss_index
+│   ├── datasets/             # 数据集生成、清单准备、校验、VMMRdb 扫描
+│   ├── training/             # 朝向/部件/嵌入网络训练与评估
+│   ├── pipeline/             # recognize / build_library / eval_recognize / build_all / agent_app
+│   ├── tools/                # annotate_tool / review_rear_queue / visualize_parts / check / protect
+│   └── crawl/                # 新浪爬虫、车尾门控、finalize、批次切分
 ├── agent_config.example.json # Agent API 配置模板(复制为 agent_config.json 填 key)
-├── build_all.py              # 一键训练+建库
-├── check_taillight_detection.py  # 3 类灯漏检检查 + 产标注队列
-├── visualize_parts.py        # 10 类部件可视化
-├── prepare_new_dataset.py    # 新数据集(外部根目录)扫描/试点/标注集
-├── crawl_sina_photos.py      # 新浪图库爬虫(基础)
-├── crawl_sina_rear.py        # 新浪车尾专用爬虫(原图朝向复检)
-├── config.py                 # 配置(数据路径/阈值/EMBED_DIM)
-├── survey_vmmr.py            # 扫 VMMRdb 归并系列 + 剔除稀疏
 ├── requirements.txt
 ├── docs/                     # 需求分析/原理/技术设计/数据标注规范/更新日志
 ├── docs/实施计划/            # 实施计划文档(本地,gitignore)
+│   └── 已实施/              # 已完成计划归档
 ├── data/
 │   ├── raw/{车型}/           # 旧 VMMRdb 原始图(9170 车型目录)
 │   ├── annotate_rear/{系列}/ # 新数据集 sina_rear 的真实 rear 图(标注用)
@@ -108,13 +105,15 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
     └── embedder/taillight/                  # 嵌入网络(维度自动推断)
 ```
 
+> 源码全部位于 `src/carident/`，根目录不再有同名脚本。先执行 `pip install -e .`，之后命令统一为 `python -m carident.<子包>.<模块>`，例如 `python -m carident.pipeline.recognize <图片>`。代码中的旧导入 `from detect_vehicle import ...` 需改为 `from carident.models.detect_vehicle import ...`。
+
 ## 快速开始
 
 库已构建好,直接识别:
 
 ```bash
 conda activate carident
-python recognize.py data/raw/volkswagen_jetta_1992/volkswagen_jetta_1992_1.jpg
+python -m carident.pipeline.recognize data/raw/volkswagen_jetta_1992/volkswagen_jetta_1992_1.jpg
 ```
 
 > 示例必须是当前库内系列的图（旧库 19 类；新库以 `data/features/taillight_meta.json` 为准）；库外车型会被强行归到最像的库内系列或标"未知"。
@@ -127,7 +126,7 @@ CLI 之外还有一个网页入口:上传图 + 自然语言提问,LLM 调用识�
 
 ```bash
 conda activate carident
-python agent_app.py          # http://127.0.0.1:7860
+python -m carident.pipeline.agent_app          # http://127.0.0.1:7860
 ```
 
 首次使用需配置:复制 `agent_config.example.json` 为 `agent_config.json`,填 `base_url` / `api_key` / `model`。任何 OpenAI 兼容端点都可用(GLM/DeepSeek/本地 Ollama 等,改 base_url 即切换);环境变量 `AGENT_BASE_URL` / `AGENT_API_KEY` / `AGENT_MODEL` 优先于文件。`agent_config.json` 含 key,已加入 .gitignore。
@@ -144,27 +143,27 @@ python agent_app.py          # http://127.0.0.1:7860
 
 ```bash
 # 旧 VMMRdb
-python annotate_tool.py [车型名]
+python -m carident.tools.annotate_tool [车型名]
 # 新数据集 sina_rear(只标真实 rear 图)
-python annotate_tool.py --data-dir data/annotate_rear --series-file data/first_batch.json
+python -m carident.tools.annotate_tool --data-dir data/annotate_rear --series-file data/first_batch.json
 ```
 
-部件 10 类（3 类车尾灯 + 7 类原有部件）；3 类灯按物理位置标，规则见 [数据标注规范.md](docs/数据标注规范.md)。新数据标注集由 `prepare_new_dataset.py` 生成（逐张复检 + 车辆面积 ≥3% + 只取主车）。
+部件 10 类（3 类车尾灯 + 7 类原有部件）；3 类灯按物理位置标，规则见 [数据标注规范.md](docs/数据标注规范.md)。新数据标注集由 `carident.datasets.prepare_new_dataset` 生成（逐张复检 + 车辆面积 ≥3% + 只取主车）。
 
 ### 3. 训练 + 建库（一键）
 
 ```bash
-python build_all.py                  # 全流程（数据集->训练->建库）
+python -m carident.pipeline.build_all                  # 全流程（数据集->训练->建库）
 ```
 
-**加新车型默认不需要重训**：用现有 embedder 提特征、追加到 FAISS 库即可（enrollment-only，见 `build_library.py --append`）。只有新类 held-out R@1 比基线低 >2 个点、或与旧类混淆明显时，才做增量微调：
+**加新车型默认不需要重训**：用现有 embedder 提特征、追加到 FAISS 库即可（enrollment-only，见 `carident.pipeline.build_library --append`）。只有新类 held-out R@1 比基线低 >2 个点、或与旧类混淆明显时，才做增量微调：
 
 ```bash
 # 触发微调时才用
-python build_all.py --only-embedder --series-file data/train_series_combined.json
+python -m carident.pipeline.build_all --only-embedder --series-file data/train_series_combined.json
 
 # 生成合并数据集（旧 VMMRdb + 新试点）
-python make_taillight_dataset.py \
+python -m carident.datasets.make_taillight_dataset \
   --series-manifest "data/vmmr_series.json=data/raw" \
   --series-manifest "data/new_series.json=E:/数据集" \
   --series-file data/train_series_combined.json \
@@ -174,35 +173,35 @@ python make_taillight_dataset.py \
 自定义跳过某组：
 
 ```bash
-python build_all.py --skip-orientation --skip-parts
+python -m carident.pipeline.build_all --skip-orientation --skip-parts
 ```
 
 子集验证特征网络（快速跑通：make_* 取图片最多的 N 系列，每系列最多 M 图）：
 
 ```bash
-python build_all.py --only-embedder --limit 50 --max-per-series 30
-python build_all.py --only-embedder --series-file train_series.json --max-per-series 200
+python -m carident.pipeline.build_all --only-embedder --limit 50 --max-per-series 30
+python -m carident.pipeline.build_all --only-embedder --series-file train_series.json --max-per-series 200
 ```
 
 维度扫描 / 微调示例：
 
 ```bash
 # 独立训练一个 128 维模型（不会覆盖 512 维）
-python train_embedder.py taillight --dim 128 --seed 42 \
+python -m carident.training.train_embedder taillight --dim 128 --seed 42 \
   --data-dir data/taillight_dataset_combined --out-dir runs/embedder/taillight_128
 # 从 512 维权重微调到 128 维：只加载 backbone，head/ArcFace 重新初始化
-python train_embedder.py taillight --dim 128 --init runs/embedder/taillight/best.pt \
+python -m carident.training.train_embedder taillight --dim 128 --init runs/embedder/taillight/best.pt \
   --backbone-lr 1e-5 --lr 1e-4
 ```
 
-手动命令（参考，等价于 `build_all.py`）：
+手动命令（参考，等价于 `carident.pipeline.build_all`）：
 
 ```bash
-python make_orientation_dataset.py && python train_orientation.py
-python make_parts_dataset.py && python train_parts.py
-python make_taillight_dataset.py
-python train_embedder.py taillight
-python build_library.py taillight
+python -m carident.datasets.make_orientation_dataset && python -m carident.training.train_orientation
+python -m carident.datasets.make_parts_dataset && python -m carident.training.train_parts
+python -m carident.datasets.make_taillight_dataset
+python -m carident.training.train_embedder taillight
+python -m carident.pipeline.build_library taillight
 ```
 
 ### 4. 加新车型（先 check 再决定是否标注）
@@ -210,10 +209,10 @@ python build_library.py taillight
 加新车型**不一定需要标注**。先用 check 检查部件检测器在新车型上是否漏检车尾灯：
 
 ```bash
-python check_taillight_detection.py 新车型名
-python check_taillight_detection.py --limit 50
+python -m carident.tools.check_taillight_detection 新车型名
+python -m carident.tools.check_taillight_detection --limit 50
 # 新数据集
-python check_taillight_detection.py --raw-root "E:/数据集" \
+python -m carident.tools.check_taillight_detection --raw-root "E:/数据集" \
   --series-manifest data/new_series.json --series-file data/pilot_series.json
 ```
 
@@ -223,16 +222,16 @@ check 同时把漏检图（rear 无车尾灯）写入 `data/annotate_queue.json`
 
 | 0 灯/rear 图比例 | 含义 | 操作 |
 |---|---|---|
-| 低（多数 1~2 灯） | 部件检测器正常 | **enrollment-only**：`build_library.py taillight --append`；只有指标下降才 `build_all.py --only-embedder` |
-| 高（>30% 0 灯） | 部件检测器**漏检**（灯形状没见过） | 补标注 + `build_all.py --skip-orientation`（重训部件+特征网络+建库） |
+| 低（多数 1~2 灯） | 部件检测器正常 | **enrollment-only**：`carident.pipeline.build_library taillight --append`；只有指标下降才 `carident.pipeline.build_all --only-embedder` |
+| 高（>30% 0 灯） | 部件检测器**漏检**（灯形状没见过） | 补标注 + `carident.pipeline.build_all --skip-orientation`（重训部件+特征网络+建库） |
 
-> 标注：`python annotate_tool.py --data-dir data/annotate_rear --series-file data/first_batch.json`；check 产的漏检队列可按 `n` 逐张补标。建议每车型标 1-2 张，先覆盖灯型而不是标完整个系列。重训后再跑 check 验证 0 灯比例下降。
+> 标注：`python -m carident.tools.annotate_tool --data-dir data/annotate_rear --series-file data/first_batch.json`；check 产的漏检队列可按 `n` 逐张补标。建议每车型标 1-2 张，先覆盖灯型而不是标完整个系列。重训后再跑 check 验证 0 灯比例下降。
 > 判读依据：尾灯少但 rear 图也少 = 数据少（补车尾图）；rear 图多但尾灯少 = 漏检（补标注+重训部件）。
 
 ### 5. 识别
 
 ```bash
-python recognize.py <图片或目录>   # 传目录则批量识别该目录所有图
+python -m carident.pipeline.recognize <图片或目录>   # 传目录则批量识别该目录所有图
 ```
 
 ## 新数据集（sina_rear）接入
@@ -241,15 +240,15 @@ python recognize.py <图片或目录>   # 传目录则批量识别该目录所�
 
 ```bash
 # 1. 扫描 + 选试点 + 生成标注集（默认逐张复检）
-python prepare_new_dataset.py --roots "E:/数据集/sina_rear" --raw-root "E:/数据集" \
+python -m carident.datasets.prepare_new_dataset --roots "E:/数据集/sina_rear" --raw-root "E:/数据集" \
   --pilot 400 --min-rear 5 --probe-series 1200 --min-vehicle-ratio 0.03 \
   --annotate-dir data/annotate_rear
 
 # 2. 标注（只标真实 rear 图）
-python annotate_tool.py --data-dir data/annotate_rear --series-file data/first_batch.json
+python -m carident.tools.annotate_tool --data-dir data/annotate_rear --series-file data/first_batch.json
 
 # 3. 生成合并训练集（旧 19 类 + 新试点）
-python make_taillight_dataset.py \
+python -m carident.datasets.make_taillight_dataset \
   --series-manifest "data/vmmr_series.json=data/raw" \
   --series-manifest "data/new_series.json=E:/数据集" \
   --series-file data/train_series_combined.json \
@@ -257,7 +256,7 @@ python make_taillight_dataset.py \
 ```
 
 注意：
-- 爬虫 `manifest.json` 的 `view` 标签**不可靠**（会把内饰里透过玻璃拍到的背景车判成 rear）；`prepare_new_dataset.py` 默认逐张复检，并要求最大车辆框 ≥3% 图面积、只取主车。
+- 爬虫 `manifest.json` 的 `view` 标签**不可靠**（会把内饰里透过玻璃拍到的背景车判成 rear）；`carident.datasets.prepare_new_dataset` 默认逐张复检，并要求最大车辆框 ≥3% 图面积、只取主车。
 - 当前试点 400 系列 / 2,928 张真实 rear 图；首批队列 24 系列 / 193 张，已完成 19 系列 / 40 张（10 类检测器已重训，待扩到 100-200 张）。
 - 新车型默认 **enrollment-only**：提特征追加 FAISS，不重训；指标下降超阈值才微调。
 
@@ -273,7 +272,7 @@ python make_taillight_dataset.py \
 
 特征库:`data/features/taillight_index.faiss` + `taillight_meta.json`（19 系列 / 3460 条，2026-10-21 重建）。
 
-**端到端真实基线**(854 图，`eval_recognize.py --exclude-splits train`，2026-09-02)：
+**端到端真实基线**(854 图，`carident.pipeline.eval_recognize --exclude-splits train`，2026-09-02)：
 
 | 指标 | 值 |
 |---|---|
@@ -338,4 +337,5 @@ python make_taillight_dataset.py \
 - [识别程序-技术设计.md](docs/识别程序-技术设计.md) - 只尾灯识别 + 可视化（recognize.py）
 - [数据标注规范.md](docs/数据标注规范.md) - 10 类部件/3 类尾灯规则/数据组织/划分
 - [更新日志.md](docs/更新日志.md) - 按日期的变更记录
-- [新车型尾灯识别升级-实施计划.md](docs/实施计划/新车型尾灯识别升级-实施计划.md) - 本地工作文档（gitignore）
+- [低维尾灯嵌入调参与蒸馏-实施计划.md](docs/实施计划/低维尾灯嵌入调参与蒸馏-实施计划.md) - 当前计划（本地工作文档，gitignore）
+- [新车型尾灯识别升级-实施计划.md](docs/实施计划/已实施/新车型尾灯识别升级-实施计划.md) - 已实施归档（本地工作文档，gitignore）

@@ -1,0 +1,41 @@
+{
+  "thumb": {
+    "det_conf": 0.2,
+    "imgsz": 448,
+    "top_boxes": 3,
+    "rear_min": 0.3,
+    "front_margin": 0.1,
+    "rear_high": 0.6
+  },
+  "vehicle": {
+    "conf": 0.25,
+    "imgsz": 640,
+    "min_area_ratio": 0.03,
+    "review_area_ratio": 0.06,
+    "center_penalty": 0.25,
+    "runner_up_ratio": 0.8
+  },
+  "orientation": {
+    "rear_min": 0.4,
+    "front_margin": 0.05
+  },
+  "parts": {
+    "conf": 0.2,
+    "tta": true,
+    "tail_keep_min": 0.55,
+    "tail_review_min": 0.25,
+    "front_veto_conf": 0.5,
+    "front_hit_conf": 0.25
+  },
+  "review": {
+    "border_touch": 2,
+    "center_dist": 0.45,
+    "small_area_ratio": 0.06,
+    "small_center_dist": 0.35,
+    "review_no_tail": false
+  },
+  "interior": {
+    "area_ratio": 0.1,
+    "edge_density": 0.08
+  }
+}
